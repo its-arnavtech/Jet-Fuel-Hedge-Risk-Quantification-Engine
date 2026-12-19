@@ -1,57 +1,67 @@
-table 'proxy_return_correlation_current'
+table proxy_return_correlation_current
+	lineageTag: 1af3edb7-7382-4e44-ac9b-81ef74d6f445
 
-	column 'price_date'
+	column price_date
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: dd88eedf-b2fd-481c-994a-f92e495d8527
 		summarizeBy: none
 		sourceColumn: price_date
-		formatString: yyyy-MM-dd
 
-	column 'ret_corr_jet_ho_90d'
+	column ret_corr_jet_ho_90d
 		dataType: double
+		formatString: 0.000
+		lineageTag: 56643c30-56e7-46a5-aa9c-f904d7063d31
 		summarizeBy: none
 		sourceColumn: ret_corr_jet_ho_90d
-		formatString: 0.000
 
-	column 'ret_corr_jet_wti_90d'
+	column ret_corr_jet_wti_90d
 		dataType: double
+		formatString: 0.000
+		lineageTag: e4aa9e6f-fb12-4f0d-97c4-406fbdd82f78
 		summarizeBy: none
 		sourceColumn: ret_corr_jet_wti_90d
-		formatString: 0.000
 
-	column 'ret_corr_jet_brent_90d'
+	column ret_corr_jet_brent_90d
 		dataType: double
+		formatString: 0.000
+		lineageTag: 352599c4-fcac-42f1-8ecb-46d1abf2afe6
 		summarizeBy: none
 		sourceColumn: ret_corr_jet_brent_90d
-		formatString: 0.000
 
-	column 'price_level_corr_jet_wti_90d'
+	column price_level_corr_jet_wti_90d
 		dataType: double
+		formatString: 0.000
+		lineageTag: 8d8403c5-9dd5-4867-b9fb-570cd62ad293
 		summarizeBy: none
 		sourceColumn: price_level_corr_jet_wti_90d
-		formatString: 0.000
 
-	column 'insights_run_id'
+	column insights_run_id
 		dataType: string
+		lineageTag: c180dd6b-f850-4a43-bf79-39a122144002
 		summarizeBy: none
 		sourceColumn: insights_run_id
 
-	column 'source_pipeline_run_id'
+	column source_pipeline_run_id
 		dataType: string
+		lineageTag: d0df93aa-4839-4cb7-addf-b2cff46fa3c9
 		summarizeBy: none
 		sourceColumn: source_pipeline_run_id
 
-	column 'created_ts'
+	column created_ts
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: f539278f-07a5-45f8-9d39-9df1dee10f8e
 		summarizeBy: none
 		sourceColumn: created_ts
-		formatString: yyyy-MM-dd
 
-	column 'is_synthetic'
+	column is_synthetic
 		dataType: boolean
+		lineageTag: f075566e-e56e-49c8-af88-0325b82a058a
 		summarizeBy: none
 		sourceColumn: is_synthetic
 
-	partition 'proxy_return_correlation_current' = m
+	partition proxy_return_correlation_current = m
 		mode: import
-		source =
-			GoldTable("proxy_return_correlation_current")
+		source = GoldTable("proxy_return_correlation_current")
+

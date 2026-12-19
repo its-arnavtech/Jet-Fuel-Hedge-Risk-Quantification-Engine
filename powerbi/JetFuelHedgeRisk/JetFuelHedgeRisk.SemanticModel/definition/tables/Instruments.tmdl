@@ -1,17 +1,20 @@
-table 'Instruments'
+table Instruments
+	lineageTag: c79cbc96-3498-48dd-ab5b-53ed2d66ef87
 
-	column 'Instrument'
-		sortByColumn: Ordinal
+	column Instrument
 		dataType: string
+		lineageTag: 52ede9c2-1bd3-49d0-b728-6af8cfa629e5
 		summarizeBy: none
 		sourceColumn: [Instrument]
+		sortByColumn: Ordinal
 
-	column 'Ordinal'
+	column Ordinal
 		dataType: int64
+		lineageTag: 414a5713-a377-4dc6-b8bd-8f5081678dc9
 		summarizeBy: none
 		sourceColumn: [Ordinal]
 
-	partition 'Instruments' = calculated
+	partition Instruments = calculated
 		mode: import
-		source =
-			DATATABLE("Instrument",STRING,"Ordinal",INTEGER,{{"Jet",0},{"HO",1},{"WTI",2}})
+		source = DATATABLE("Instrument",STRING,"Ordinal",INTEGER,{{"Jet",0},{"HO",1},{"WTI",2}})
+

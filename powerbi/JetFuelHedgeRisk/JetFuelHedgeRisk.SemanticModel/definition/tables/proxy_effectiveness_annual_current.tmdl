@@ -1,65 +1,77 @@
-table 'proxy_effectiveness_annual_current'
+table proxy_effectiveness_annual_current
+	lineageTag: ecafbc02-5514-4700-8155-b52a720646d9
 
-	column 'year'
+	column year
 		dataType: string
+		lineageTag: bf49aa87-6f91-41b6-ab78-dabbc6e4f5ad
 		summarizeBy: none
 		sourceColumn: year
 
-	column 'proxy'
+	column proxy
 		dataType: string
+		lineageTag: 93db952b-6caa-47e0-87ce-0ce52095711e
 		summarizeBy: none
 		sourceColumn: proxy
 
-	column 'n_weeks'
+	column n_weeks
 		dataType: int64
+		lineageTag: 70e56b6a-ad46-44e7-97ad-55f9253fe504
 		summarizeBy: none
 		sourceColumn: n_weeks
 
-	column 'corr'
+	column corr
 		dataType: double
+		formatString: 0.000
+		lineageTag: 80fe2b74-c9cb-4256-af53-8fff0ba97579
 		summarizeBy: none
 		sourceColumn: corr
-		formatString: 0.000
 
-	column 'r2'
+	column r2
 		dataType: double
+		formatString: 0.0%
+		lineageTag: dfafd261-2ace-4879-a3c6-70cf57f26652
 		summarizeBy: none
 		sourceColumn: r2
-		formatString: 0.0%
 
-	column 'min_var_beta'
+	column min_var_beta
 		dataType: double
+		formatString: 0.000
+		lineageTag: c74d433a-6774-494c-b7ce-fba6e4d3e0b5
 		summarizeBy: none
 		sourceColumn: min_var_beta
-		formatString: 0.000
 
-	column 'meets_80pct_r2'
+	column meets_80pct_r2
 		dataType: boolean
+		lineageTag: 46c2986f-c774-407b-a894-b31e833a9a8e
 		summarizeBy: none
 		sourceColumn: meets_80pct_r2
 
-	column 'insights_run_id'
+	column insights_run_id
 		dataType: string
+		lineageTag: 6d20a44e-1d93-4392-98b3-92fff2b40a98
 		summarizeBy: none
 		sourceColumn: insights_run_id
 
-	column 'source_pipeline_run_id'
+	column source_pipeline_run_id
 		dataType: string
+		lineageTag: 9757344f-765a-430b-8361-f9cc4edd9167
 		summarizeBy: none
 		sourceColumn: source_pipeline_run_id
 
-	column 'created_ts'
+	column created_ts
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: dc5fde75-95b9-4238-bc18-62d16bfff17e
 		summarizeBy: none
 		sourceColumn: created_ts
-		formatString: yyyy-MM-dd
 
-	column 'is_synthetic'
+	column is_synthetic
 		dataType: boolean
+		lineageTag: 2d6c2788-45ef-4e3d-b08e-258cc20e45d0
 		summarizeBy: none
 		sourceColumn: is_synthetic
 
-	partition 'proxy_effectiveness_annual_current' = m
+	partition proxy_effectiveness_annual_current = m
 		mode: import
-		source =
-			GoldTable("proxy_effectiveness_annual_current")
+		source = GoldTable("proxy_effectiveness_annual_current")
+

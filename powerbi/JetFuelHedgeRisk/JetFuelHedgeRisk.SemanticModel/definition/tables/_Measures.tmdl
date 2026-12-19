@@ -1,7 +1,810 @@
 table _Measures
+	lineageTag: 4f474379-f686-4f7b-a7de-5fe19b92caef
+
+	measure 'Analytics Ready' = SELECTEDVALUE(reporting_readiness[analytics_ready],FALSE())
+		displayFolder: Status
+		lineageTag: d630e110-fdc3-499b-b308-34e71ed35687
+
+	measure 'Risk Ready' = SELECTEDVALUE(reporting_readiness[risk_ready],FALSE())
+		displayFolder: Status
+		lineageTag: e9f99462-d643-4afb-a08f-0c68e4b43a81
+
+	measure 'Insights Ready' = SELECTEDVALUE(reporting_readiness[insights_ready],FALSE())
+		displayFolder: Status
+		lineageTag: 09f6e966-72b8-4b46-b9e5-348cb026bd9d
+
+	measure Readiness = IF(COUNTROWS(reporting_readiness)<>1,"Unavailable",IF([Analytics Ready]&&[Risk Ready]&&[Insights Ready],"Ready","Stale"))
+		displayFolder: Status
+		lineageTag: 7a4f2480-4603-47fd-9b12-e7134945999c
+
+	measure Header = "Price as of " & IF(ISBLANK(SELECTEDVALUE(reporting_readiness[price_as_of])),"unavailable",FORMAT(SELECTEDVALUE(reporting_readiness[price_as_of]),"yyyy-MM-dd")) & "  |  " & [Readiness] & "  |  Simulation completed " & IF(ISBLANK(SELECTEDVALUE(reporting_readiness[simulation_completed_at])),"unavailable",FORMAT(SELECTEDVALUE(reporting_readiness[simulation_completed_at]),"yyyy-MM-dd HH:mm"))
+		displayFolder: Status
+		lineageTag: e4dace14-9183-481c-9727-a7865e51362c
+
+	measure 'Simulation Run' = SELECTEDVALUE(reporting_readiness[simulation_run_id],"Unavailable")
+		displayFolder: Status
+		lineageTag: e05c9ae4-ff9c-47e1-b827-eb80be41d0b0
+
+	measure 'Scenario Selector' = "Synthetic fixture scenario"
+		displayFolder: Status
+		lineageTag: 6954caea-69eb-4a03-abab-5bd570b67948
+
+	measure 'Fuel Cost USD' = IF(HASONEVALUE('Route Costs'[scenario_id]), SUM('Route Costs'[hedged_cost_usd]), BLANK())
+		displayFolder: Backtest
+		lineageTag: 6601465a-5909-40f0-a6f5-a474172c5444
+
+	measure 'Unhedged Cost USD' =
+			CALCULATE(SUM('Route Costs'[unhedged_cost_usd]), REMOVEFILTERS('Route Costs'[scenario_id]),
+			    REMOVEFILTERS('Route Costs'[hedge_ratio]), REMOVEFILTERS('Hedge Scenario'), 'Route Costs'[hedge_ratio] = 0)
+		displayFolder: Backtest
+		lineageTag: 263d218c-1661-4263-b848-b787edc23254
+
+	measure 'Fuel Gallons' =
+			CALCULATE(SUM('Route Costs'[monthly_gallons]), REMOVEFILTERS('Route Costs'[scenario_id]),
+			    REMOVEFILTERS('Route Costs'[hedge_ratio]), REMOVEFILTERS('Hedge Scenario'), 'Route Costs'[hedge_ratio] = 0)
+		displayFolder: Backtest
+		lineageTag: 6c473e1c-f20f-49c9-8aab-6707b3625fe0
+
+	measure 'Mean Cost B' = SELECTEDVALUE('Risk Metrics'[mean_cost_b])
+		displayFolder: Simulation
+		lineageTag: 24bcff2c-d108-4547-9bcd-21d85680ae23
+
+	measure 'Market Date' = CALCULATE(MAX(market_decomposition_current[price_date]),REMOVEFILTERS())
+		formatString: yyyy-MM-dd
+		displayFolder: Market
+		lineageTag: 1c4747b2-3073-4f08-b314-0ccaab5c941f
+
+	measure 'Latest Jet' = VAR d=[Market Date] RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[jet_fuel_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=d)
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: 10f62a62-9faa-44fb-a923-b5e2c292e1be
+
+	measure 'Prior Jet' = VAR d=[Market Date] VAR p=MAXX(FILTER(ALL(market_decomposition_current),market_decomposition_current[price_date]<=EDATE(d,-12)),market_decomposition_current[price_date]) RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[jet_fuel_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=p)
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: b5702b0a-8a99-4499-a4a9-baa8d3ecd43e
+
+	measure 'Change Jet' = IF([Insights Ready],[Latest Jet]-[Prior Jet])
+		formatString: +0.000;-0.000;0.000
+		displayFolder: Market
+		lineageTag: a90ef314-d1ca-46f9-896d-912b33ba2636
+
+	measure 'Latest WTI' = VAR d=[Market Date] RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[wti_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=d)
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: 5b82181b-1310-4d4c-9de5-3583d2ef17f5
+
+	measure 'Prior WTI' = VAR d=[Market Date] VAR p=MAXX(FILTER(ALL(market_decomposition_current),market_decomposition_current[price_date]<=EDATE(d,-12)),market_decomposition_current[price_date]) RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[wti_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=p)
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: abdb8f59-11bf-470a-b609-b0d9010c6495
+
+	measure 'Change WTI' = IF([Insights Ready],[Latest WTI]-[Prior WTI])
+		formatString: +0.000;-0.000;0.000
+		displayFolder: Market
+		lineageTag: 8293a436-123e-41fa-9b84-fa8ca2e483d6
+
+	measure 'Latest HO' = VAR d=[Market Date] RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[heating_oil_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=d)
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: a2affbb6-8aa0-4def-b6bf-dabbe972e243
+
+	measure 'Prior HO' = VAR d=[Market Date] VAR p=MAXX(FILTER(ALL(market_decomposition_current),market_decomposition_current[price_date]<=EDATE(d,-12)),market_decomposition_current[price_date]) RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[heating_oil_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=p)
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: 2d374f7e-6778-46b9-b895-30156a88096e
+
+	measure 'Change HO' = IF([Insights Ready],[Latest HO]-[Prior HO])
+		formatString: +0.000;-0.000;0.000
+		displayFolder: Market
+		lineageTag: daff52d3-08bf-4088-b332-60f873abd02f
+
+	measure 'Latest Crack' = VAR d=[Market Date] RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[crack_spread]),REMOVEFILTERS(),market_decomposition_current[price_date]=d)
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: 63bcbc70-8ebb-43fe-8b58-aaf5605c50a7
+
+	measure 'Prior Crack' = VAR d=[Market Date] VAR p=MAXX(FILTER(ALL(market_decomposition_current),market_decomposition_current[price_date]<=EDATE(d,-12)),market_decomposition_current[price_date]) RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[crack_spread]),REMOVEFILTERS(),market_decomposition_current[price_date]=p)
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: 8ed8829f-f04b-4d36-af09-df6db7a72c35
+
+	measure 'Change Crack' = IF([Insights Ready],[Latest Crack]-[Prior Crack])
+		formatString: +0.000;-0.000;0.000
+		displayFolder: Market
+		lineageTag: 4a7cd538-1662-468f-8f02-07932c46c5e4
+
+	measure 'WTI Monthly' = AVERAGE(market_decomposition_current[wti_gal])
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: fb56c069-b571-409c-a0c4-dfef05840666
+
+	measure 'Crack Monthly' = AVERAGE(market_decomposition_current[crack_spread])
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: fa6c53da-bdc0-4e03-917c-c49a3327fefb
+
+	measure 'Crack Historical Mean' = VAR y=YEAR([Market Date]) RETURN AVERAGEX(FILTER(ALL(market_decomposition_current),YEAR(market_decomposition_current[price_date])<y),market_decomposition_current[crack_spread])
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: ffad04bb-70f3-4aca-b45b-e1285510029f
+
+	measure 'Crack Share' = DIVIDE([Change Crack],[Change Jet])
+		formatString: 0.0%
+		displayFolder: Market
+		lineageTag: 9c141a3c-9071-458a-a15e-4940966f5509
+
+	measure 'WTI Offset' = DIVIDE([Change WTI],[Change Jet])
+		formatString: 0.0%
+		displayFolder: Market
+		lineageTag: b84ec5fa-2814-4d26-927f-158ed96da07c
+
+	measure 'Crack Multiple' = DIVIDE([Latest Crack],[Crack Historical Mean])
+		formatString: 0.0
+		displayFolder: Market
+		lineageTag: 5b7a222d-a5ee-4e19-9f0f-07df4e025b15
+
+	measure 'Jet Rank' = VAR d=[Market Date] RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[jet_pct_rank_full_history]),REMOVEFILTERS(),market_decomposition_current[price_date]=d)
+		formatString: 0.0%
+		displayFolder: Market
+		lineageTag: b0d17b59-137e-4d24-9b07-9f55ff4beacb
+
+	measure 'Waterfall Value' = IF([Insights Ready],SWITCH(SELECTEDVALUE('Market Steps'[Step]),"Start",[Prior Jet],"WTI change",[Change WTI],"Crack change",[Change Crack],"Latest",[Latest Jet]))
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: 9f6e87e9-e201-44c1-a8ab-360c708adeb7
+
+	measure 'Change Per Gallon' = SWITCH(SELECTEDVALUE('Instruments'[Instrument]),"Jet",[Change Jet],"HO",[Change HO],"WTI",[Change WTI])
+		formatString: +0.000;-0.000;0.000
+		displayFolder: Market
+		lineageTag: 747d412a-5ca2-4de0-b2f1-c3b1401bbc25
+
+	measure 'Price Level Correlation' = IF(MAX(proxy_return_correlation_current[price_date])>EDATE([Market Date],-36),SELECTEDVALUE(proxy_return_correlation_current[price_level_corr_jet_wti_90d]))
+		formatString: 0.000
+		displayFolder: Proxy
+		lineageTag: ce0dc01b-4b87-43af-8fca-8ce74f73063b
+
+	measure 'Latest Price Level Correlation' = VAR d=MAXX(ALL(proxy_return_correlation_current),proxy_return_correlation_current[price_date]) RETURN CALCULATE([Price Level Correlation],REMOVEFILTERS(),proxy_return_correlation_current[price_date]=d)
+		formatString: 0.000
+		displayFolder: Proxy
+		lineageTag: 4e75b36a-7aaf-4cb3-8a70-5077801b2589
+
+	measure 'WTI Return Correlation' = IF(MAX(proxy_return_correlation_current[price_date])>EDATE([Market Date],-36),SELECTEDVALUE(proxy_return_correlation_current[ret_corr_jet_wti_90d]))
+		formatString: 0.000
+		displayFolder: Proxy
+		lineageTag: 927f615b-1933-436e-bfcc-4534fa96b740
+
+	measure 'Latest WTI Return Correlation' = VAR d=MAXX(ALL(proxy_return_correlation_current),proxy_return_correlation_current[price_date]) RETURN CALCULATE([WTI Return Correlation],REMOVEFILTERS(),proxy_return_correlation_current[price_date]=d)
+		formatString: 0.000
+		displayFolder: Proxy
+		lineageTag: 6b243843-58c2-4b0c-ab51-aa5bf01adcfb
+
+	measure 'HO Return Correlation' = IF(MAX(proxy_return_correlation_current[price_date])>EDATE([Market Date],-36),SELECTEDVALUE(proxy_return_correlation_current[ret_corr_jet_ho_90d]))
+		formatString: 0.000
+		displayFolder: Proxy
+		lineageTag: d9480d7e-d72a-47c1-b1ee-a305b5eca725
+
+	measure 'Latest HO Return Correlation' = VAR d=MAXX(ALL(proxy_return_correlation_current),proxy_return_correlation_current[price_date]) RETURN CALCULATE([HO Return Correlation],REMOVEFILTERS(),proxy_return_correlation_current[price_date]=d)
+		formatString: 0.000
+		displayFolder: Proxy
+		lineageTag: d332759b-db35-4d6b-a4ba-7f9dbcbd5ad5
+
+	measure 'Proxy R2' = IF(SELECTEDVALUE(proxy_effectiveness_annual_current[year])<>"ALL",SELECTEDVALUE(proxy_effectiveness_annual_current[r2]))
+		formatString: 0.0%
+		displayFolder: Proxy
+		lineageTag: f7aaa310-a6d7-45d7-ada0-544c36479a9e
+
+	measure 'Proxy Beta' = SELECTEDVALUE(proxy_effectiveness_annual_current[min_var_beta])
+		formatString: 0.000
+		displayFolder: Proxy
+		lineageTag: 9b23a886-78e3-429b-aea9-729ad7cb81ae
+
+	measure 'Years Compared' = COUNTROWS(FILTER(ALL(proxy_effectiveness_annual_current[year]),proxy_effectiveness_annual_current[year]<>"ALL"))
+		formatString: 0
+		displayFolder: Proxy
+		lineageTag: 9c509ef7-d253-4981-a5c0-1e5a3673a5d7
+
+	measure 'HO Wins Years' =
+			VAR years=FILTER(ALL(proxy_effectiveness_annual_current[year]),proxy_effectiveness_annual_current[year]<>"ALL") RETURN IF([Insights Ready],COUNTROWS(FILTER(years,
+			        CALCULATE(SELECTEDVALUE(proxy_effectiveness_annual_current[r2]),proxy_effectiveness_annual_current[proxy]="HO")>CALCULATE(SELECTEDVALUE(proxy_effectiveness_annual_current[r2]),proxy_effectiveness_annual_current[proxy]="WTI")))+0)
+		formatString: 0
+		displayFolder: Proxy
+		lineageTag: 37c26ee1-9243-4c31-8f08-f9886d37bf26
+
+	measure 'WTI Years Effective' = IF([Insights Ready],COUNTROWS(FILTER(ALL(proxy_effectiveness_annual_current),proxy_effectiveness_annual_current[year]<>"ALL"&&proxy_effectiveness_annual_current[proxy]="WTI"&&proxy_effectiveness_annual_current[r2]>=0.8))+0)
+		formatString: 0
+		displayFolder: Proxy
+		lineageTag: ac40c2bf-6b07-4257-9fd7-da01ca977bf5
+
+	measure Windows = COUNTROWS(FILTER(ALL(hedge_backtest_windows_current),hedge_backtest_windows_current[hedge_ratio]=0))
+		formatString: 0
+		displayFolder: Backtest
+		lineageTag: bd211a32-14af-49e9-9cd2-9a141f41b096
+
+	measure 'Win Share' = DIVIDE(COUNTROWS(FILTER(FILTER(ALL(hedge_backtest_windows_current),hedge_backtest_windows_current[hedge_ratio]=0),hedge_backtest_windows_current[hedge_won]))+0,[Windows])
+		formatString: 0.0%
+		displayFolder: Backtest
+		lineageTag: 05954784-583a-4e48-8f23-4ef66d79a79b
+
+	measure 'Mean Savings Gal' = AVERAGEX(FILTER(ALL(hedge_backtest_windows_current),hedge_backtest_windows_current[hedge_ratio]=0),hedge_backtest_windows_current[savings_per_gal])
+		formatString: +$0.000;-$0.000;$0.000
+		displayFolder: Backtest
+		lineageTag: 27e27e85-d7f5-40ef-b7fa-add048772803
+
+	measure 'Latest Window Rank' = CALCULATE(SELECTEDVALUE(hedge_backtest_windows_current[window_pct_rank]),REMOVEFILTERS(),hedge_backtest_windows_current[hedge_ratio]=0,hedge_backtest_windows_current[is_latest_complete]=TRUE())
+		formatString: 0.0%
+		displayFolder: Backtest
+		lineageTag: 98982e98-b0fe-4bd3-a858-3b9a9bdc463d
+
+	measure 'Window Savings' = CALCULATE(SELECTEDVALUE(hedge_backtest_windows_current[savings_per_gal]),hedge_backtest_windows_current[hedge_ratio]=0)
+		formatString: +0.000;-0.000;0.000
+		displayFolder: Backtest
+		lineageTag: dd129d70-fa97-42b7-bc7b-a0378ea39454
+
+	measure 'Mean Overrun B' = IF(HASONEVALUE(hedge_backtest_windows_current[hedge_ratio]),AVERAGE(hedge_backtest_windows_current[budget_overrun_b]))
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: 82cf19dc-6e39-45dc-b432-4fc5e481a8ab
+
+	measure 'P95 Overrun B' = IF(HASONEVALUE(hedge_backtest_windows_current[hedge_ratio]),PERCENTILEX.INC(hedge_backtest_windows_current,hedge_backtest_windows_current[budget_overrun_b],0.95))
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: bb95a577-4916-4118-8f27-740f627a7722
+
+	measure 'Historical Mean 0' = CALCULATE([Mean Overrun B],REMOVEFILTERS(),hedge_backtest_windows_current[hedge_ratio]=0.0)
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: 83c36990-f417-444c-be9b-0e3869c3bfa6
+
+	measure 'Historical P95 0' = CALCULATE([P95 Overrun B],REMOVEFILTERS(),hedge_backtest_windows_current[hedge_ratio]=0.0)
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: c518f6fd-eaf0-4dea-a7a7-c64638b7ae74
+
+	measure 'Historical Mean 80' = CALCULATE([Mean Overrun B],REMOVEFILTERS(),hedge_backtest_windows_current[hedge_ratio]=0.8)
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: 232048b0-c5c6-464b-8163-bf423d6746e1
+
+	measure 'Historical P95 80' = CALCULATE([P95 Overrun B],REMOVEFILTERS(),hedge_backtest_windows_current[hedge_ratio]=0.8)
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: 8aca8c72-18f0-41e9-b60b-749f937c292b
+
+	measure 'Historical Hedge Cost B' = IF([Insights Ready],[Historical Mean 80]-[Historical Mean 0])
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Backtest
+		lineageTag: 50aee0c5-46f7-4e3e-9bad-b682f9ccd84c
+
+	measure 'Historical P95 Move' = PERCENTILEX.INC(FILTER(ALL(hedge_backtest_windows_current),hedge_backtest_windows_current[hedge_ratio]=0),DIVIDE(hedge_backtest_windows_current[realized_avg],hedge_backtest_windows_current[s0])-1,0.95)
+		formatString: 0.0%
+		displayFolder: Backtest
+		lineageTag: a8b6627c-ef1b-4944-8c95-32e3478b0e2d
+
+	measure 'Route Savings M' = IF(HASONEVALUE('Hedge Scenario'[scenario_id]),SUM('Route Costs'[hedge_savings_usd])/1000000)
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: 34f778f3-0de7-47c7-a4e8-6145ff056af2
+
+	measure 'Route Total Savings M' = CALCULATE([Route Savings M],REMOVEFILTERS(dim_route),REMOVEFILTERS(dim_month))
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: 43f976a1-c8e9-4e2c-89b6-86819d07f3ee
+
+	measure 'Route Count' = COUNTROWS(ALL(dim_route))
+		formatString: 0
+		displayFolder: Backtest
+		lineageTag: feace45b-ccbe-47ee-bc20-abb6958ed7a5
+
+	measure 'Route Cost M' = DIVIDE([Fuel Cost USD],1000000)
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: cb5b61e5-1e3b-4c18-9f71-a59d861d3a47
+
+	measure 'Route Unhedged M' = DIVIDE([Unhedged Cost USD],1000000)
+		formatString: 0.00
+		displayFolder: Backtest
+		lineageTag: 4e5a04f4-39ba-4e7c-834d-5138a0a903d3
+
+	measure 'B767 Share' = DIVIDE(SUMX(FILTER(ALL(dim_route),dim_route[aircraft_type]="B767"),dim_route[avg_fuel_burn_gal]*dim_route[daily_frequencies]),SUMX(ALL(dim_route),dim_route[avg_fuel_burn_gal]*dim_route[daily_frequencies]))
+		formatString: 0.0%
+		displayFolder: Backtest
+		lineageTag: 18bbb49e-6ae3-41bf-ba8c-1e47ebd15fdb
+
+	measure 'B767 Departures' = SUMX(FILTER(ALL(dim_route),dim_route[aircraft_type]="B767"),dim_route[daily_frequencies])
+		formatString: 0
+		displayFolder: Backtest
+		lineageTag: 3ef0a7f5-396c-457c-aac9-ba4d8a04945f
+
+	measure 'Current mu' = CALCULATE(SELECTEDVALUE(calibration_history_current[mu]),REMOVEFILTERS(),calibration_history_current[is_current]=TRUE())
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: 3c05f7a1-9c04-4fc4-acae-de6da99b3717
+
+	measure 'Current sigma' = CALCULATE(SELECTEDVALUE(calibration_history_current[sigma]),REMOVEFILTERS(),calibration_history_current[is_current]=TRUE())
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: b892e44e-fe38-43b5-aa8d-79e37553c00b
+
+	measure 'Current mu_pct_rank' = CALCULATE(SELECTEDVALUE(calibration_history_current[mu_pct_rank]),REMOVEFILTERS(),calibration_history_current[is_current]=TRUE())
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: 85ff358c-02b1-4f0a-be46-f2d82330766b
+
+	measure 'Current sigma_pct_rank' = CALCULATE(SELECTEDVALUE(calibration_history_current[sigma_pct_rank]),REMOVEFILTERS(),calibration_history_current[is_current]=TRUE())
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: c9a1a735-7c19-4631-90bb-cc6cee8366cd
+
+	measure 'Calibration Count' = COUNTROWS(ALL(calibration_history_current))
+		formatString: 0
+		displayFolder: Simulation
+		lineageTag: 70715c5e-cd73-439a-8f94-a1ba05618b04
+
+	measure 'Median Mu' = MEDIANX(ALL(calibration_history_current),calibration_history_current[mu])
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: bd835939-3a95-4582-8bc1-2bd0f012d45c
+
+	measure MU = SELECTEDVALUE(calibration_history_current[mu])
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: e7b637f9-2cd5-4f8b-9d08-532b5dddc7ea
+
+	measure SIGMA = SELECTEDVALUE(calibration_history_current[sigma])
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: 2f63f2c2-d534-46b3-aaa7-b10fa12559f3
+
+	measure 'Mu IQR Low' = PERCENTILEX.INC(ALL(calibration_history_current),calibration_history_current[mu],0.25)
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: bf23cfcc-2f00-4cd7-b89b-9406e6fd2ab7
+
+	measure 'Mu IQR High' = PERCENTILEX.INC(ALL(calibration_history_current),calibration_history_current[mu],0.75)
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: 7be65cbb-5eb6-4720-883d-e5bbad5b888f
+
+	measure 'Band Coverage' = DIVIDE(COUNTROWS(FILTER(forecast_backtest_current,forecast_backtest_current[inside_band]))+0,COUNTROWS(forecast_backtest_current))
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: f91924f5-cd6f-447f-b777-f7c434834e3f
+
+	measure 'Below P05' = DIVIDE(COUNTROWS(FILTER(forecast_backtest_current,forecast_backtest_current[below_p05]))+0,COUNTROWS(forecast_backtest_current))
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: 203ce4d4-f455-492c-ad9c-d20d94e15a66
+
+	measure 'High Drift Below P05' = CALCULATE([Below P05],forecast_backtest_current[high_drift]=TRUE())
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: a95e9bc2-309f-4829-ba21-f0430d31af90
+
+	measure 'Log RMSE' = SQRT(AVERAGEX(forecast_backtest_current,forecast_backtest_current[log_err_p50]^2))
+		formatString: 0.000
+		displayFolder: Simulation
+		lineageTag: ff20031b-3cf7-4104-afc3-cd67ba202901
+
+	measure 'EWM Band Coverage' = CALCULATE([Band Coverage],REMOVEFILTERS(),forecast_backtest_current[drift_model]="EWM")
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: 4c3be9e4-f7d1-473a-80e6-db8f7a2fccfa
+
+	measure 'EWM High Drift Below P05' = CALCULATE([High Drift Below P05],REMOVEFILTERS(),forecast_backtest_current[drift_model]="EWM")
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: fdb46829-a682-4940-91ef-e62a43d1641e
+
+	measure 'Fan P05' = SELECTEDVALUE(price_fan_current[p05_price_gal])
+		formatString: 0.000
+		displayFolder: Simulation
+		lineageTag: f68b7765-4bc2-4b56-ae8c-15cad9868147
+
+	measure 'Fan P25' = SELECTEDVALUE(price_fan_current[p25_price_gal])
+		formatString: 0.000
+		displayFolder: Simulation
+		lineageTag: 4c461456-159f-4d96-96c8-e9301f2e2c76
+
+	measure 'Fan Median' = SELECTEDVALUE(price_fan_current[p50_price_gal])
+		formatString: 0.000
+		displayFolder: Simulation
+		lineageTag: 46b5d2e1-dfb3-4db9-ad3e-c96ac8201c77
+
+	measure 'Fan P75' = SELECTEDVALUE(price_fan_current[p75_price_gal])
+		formatString: 0.000
+		displayFolder: Simulation
+		lineageTag: 27e08390-913b-4d55-8e28-07fda46d3d5e
+
+	measure 'Fan P95' = SELECTEDVALUE(price_fan_current[p95_price_gal])
+		formatString: 0.000
+		displayFolder: Simulation
+		lineageTag: 0dab9215-f0ec-4e0e-b4e8-d1defa52ec35
+
+	measure 'Terminal Median' = VAR t=MAXX(ALL(price_fan_current),price_fan_current[step]) RETURN CALCULATE([Fan Median],REMOVEFILTERS(),price_fan_current[step]=t)
+		formatString: 0.000
+		displayFolder: Simulation
+		lineageTag: c4e7f874-0807-4f23-8a1e-60bcae8fd098
+
+	measure 'Mean Cost B 0' = CALCULATE([Mean Cost B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.0)
+		formatString: 0.00
+		displayFolder: Simulation
+		lineageTag: eef8e9b4-fac4-4660-a83f-07e7cd794c80
+
+	measure 'Mean Cost B 80' = CALCULATE([Mean Cost B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.8)
+		formatString: 0.00
+		displayFolder: Simulation
+		lineageTag: fc18f715-a281-4cd8-be6b-c81979fdd940
+
+	measure 'P95 Cost B 0' = CALCULATE([P95 Cost B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.0)
+		formatString: 0.00
+		displayFolder: Simulation
+		lineageTag: 00175747-f687-4b45-b818-1ba10a7ecb39
+
+	measure 'P95 Cost B 80' = CALCULATE([P95 Cost B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.8)
+		formatString: 0.00
+		displayFolder: Simulation
+		lineageTag: 7f41d137-d9d3-4591-b946-5be7a06a1623
+
+	measure 'CVaR95 B 0' = CALCULATE([CVaR95 B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.0)
+		formatString: 0.00
+		displayFolder: Simulation
+		lineageTag: 51b7515e-aeb6-4746-a101-c88d66cd90d1
+
+	measure 'CVaR95 B 80' = CALCULATE([CVaR95 B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.8)
+		formatString: 0.00
+		displayFolder: Simulation
+		lineageTag: 8b7d0aef-7230-4269-8d0c-a691f10bb641
+
+	measure 'Spot Run Rate B' = [Latest Jet]*1.5
+		formatString: 0.00
+		displayFolder: Simulation
+		lineageTag: 97e2a500-e0d9-4f96-9d2a-704069a204e2
+
+	measure 'Simulation Hedge Cost B' = IF([Risk Ready],[Mean Cost B 80]-[Mean Cost B 0])
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Simulation
+		lineageTag: 8246763e-7f44-4d94-8b4a-34dcd0ad8559
+
+	measure 'Mean Versus Run Rate' = IF([Risk Ready]&&[Insights Ready],DIVIDE([Mean Cost B 0],[Spot Run Rate B])-1)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Simulation
+		lineageTag: 86889176-966e-4b30-ae9e-e71647855000
+
+	measure 'Model History Cost' = IF([Readiness]="Ready",SWITCH(SELECTEDVALUE('Cost Basis'[Basis]),"Simulation",[Simulation Hedge Cost B],"History",[Historical Hedge Cost B]))
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Simulation
+		lineageTag: 6d3be58f-a745-4999-b8bd-b4cb9b60959e
+
+	measure 'Histogram Paths' = IF(SELECTEDVALUE(cost_histogram_current[hedge_ratio]) IN {0,0.8},SUM(cost_histogram_current[path_count]))
+		formatString: #,0
+		displayFolder: Simulation
+		lineageTag: 9776b030-c083-45ec-a63a-5a316b08d3ea
+
+	measure 'Observed Tail' = SELECTEDVALUE(return_tail_frequency_current[observed_share])
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: 14439b63-38de-44b5-b6d7-030b311fcc57
+
+	measure 'Normal Tail' = SELECTEDVALUE(return_tail_frequency_current[normal_share])
+		formatString: 0.0%
+		displayFolder: Simulation
+		lineageTag: b8190448-d08a-4b3b-8bd5-a79961698389
+
+	measure 'Tail Ratio' = SELECTEDVALUE(return_tail_frequency_current[ratio])
+		formatString: 0.0
+		displayFolder: Simulation
+		lineageTag: b23fef4b-5a05-494d-82c5-5f6b37a8b592
+
+	measure Kurtosis = SELECTEDVALUE(return_tail_frequency_current[excess_kurtosis])
+		formatString: 0.0
+		displayFolder: Simulation
+		lineageTag: ede207ae-2022-4d63-8e0f-b185db8667df
+
+	measure 'Three Sigma Ratio' = CALCULATE([Tail Ratio],REMOVEFILTERS(),return_tail_frequency_current[threshold]=3)
+		formatString: 0.0
+		displayFolder: Simulation
+		lineageTag: af7c3127-da51-4951-92d9-b69bb23fc180
+
+	measure 'Tail Kurtosis' = CALCULATE([Kurtosis],REMOVEFILTERS(),return_tail_frequency_current[threshold]=3)
+		formatString: 0.0
+		displayFolder: Simulation
+		lineageTag: 2ab14979-0b51-44b7-962a-784e7f904e0c
+
+	measure 'Sensitivity Difference B' = IF(HASONEVALUE(v_hedge_sensitivity[hedge_ratio])&&HASONEVALUE(v_hedge_sensitivity[price_change_pct]),SELECTEDVALUE(v_hedge_sensitivity[hedged_cost_b])-SELECTEDVALUE(v_hedge_sensitivity[unhedged_cost_b]))
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Scenario
+		lineageTag: 7c6929ae-e31d-4c8c-b5f3-ddc4452b4a4c
+
+	measure 'Break Even' = EXP(0.04)-1
+		formatString: 0.0%
+		displayFolder: Scenario
+		lineageTag: 5385f197-b047-437d-9c8c-0f69702d636f
+
+	measure 'Shock -30 Difference' = CALCULATE([Sensitivity Difference B],REMOVEFILTERS(),v_hedge_sensitivity[hedge_ratio]=0.8,v_hedge_sensitivity[price_change_pct]=-30)
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Scenario
+		lineageTag: 448efc96-18b6-429a-8503-59018e1e0ac1
+
+	measure 'Shock 50 Difference' = CALCULATE([Sensitivity Difference B],REMOVEFILTERS(),v_hedge_sensitivity[hedge_ratio]=0.8,v_hedge_sensitivity[price_change_pct]=50)
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Scenario
+		lineageTag: 8dc499b8-e015-4db8-91cb-c2ce6af62b11
+
+	measure 'Nominal Coverage' = IF([Insights Ready],0.9)
+		formatString: 0%
+		displayFolder: Simulation
+		lineageTag: 84179e18-76cf-4eab-996d-d45334d97ad7
+
+	measure 'Effective Benchmark' = IF([Insights Ready],0.8)
+		formatString: 0.00
+		displayFolder: Proxy
+		lineageTag: 5d9aafb5-c573-4985-be12-58561cba7785
+
+	measure 'Historical P95 Price' = [Latest Jet]*(1+[Historical P95 Move])
+		formatString: 0.000
+		displayFolder: Simulation
+		lineageTag: 96549019-4ef1-4fed-847c-4e6ee0fe0adc
+
+	measure 'Forward Price' = [Latest Jet]*EXP(0.04)
+		formatString: 0.000
+		displayFolder: Simulation
+		lineageTag: 4bbe0398-5fc4-489d-847f-05981acb5f9a
+
+	measure 'Readiness Color' = SWITCH([Readiness],"Ready","#2E8B57","Stale","#B85C38","#707070")
+		displayFolder: Status
+		lineageTag: 94eb9850-202d-4a59-9960-ea121a4503f8
+
+	measure 'Sensitivity Magnitude' = VAR c=[Sensitivity Difference B] VAR cap=MAXX(ALL(v_hedge_sensitivity),ABS(v_hedge_sensitivity[hedged_cost_b]-v_hedge_sensitivity[unhedged_cost_b])) RETURN DIVIDE(ABS(c),cap)
+		displayFolder: Scenario
+		lineageTag: a5939bc6-d564-4c70-977d-f2e8d4f8fe72
+
+	measure 'Sensitivity Color' = VAR c=[Sensitivity Difference B] VAR s=[Sensitivity Magnitude] RETURN SWITCH(TRUE(),ISBLANK(c)||c=0,"#FFFFFF",c<0&&s>0.66,"#1F4E79",c<0&&s>0.33,"#82B5D5",c<0,"#D7E8F4",s>0.66,"#B85C38",s>0.33,"#E49C8D","#F3D9D3")
+		displayFolder: Scenario
+		lineageTag: abd6a0f4-7190-4ba4-9479-d09def4c57e1
+
+	measure 'Sensitivity Font' = IF([Sensitivity Magnitude]>0.66,"#FFFFFF","#172B3A")
+		displayFolder: Scenario
+		lineageTag: da072da7-fa54-4b18-bb7f-c280529d463f
+
+	measure 'Ratio Color' = SWITCH(SELECTEDVALUE(hedge_backtest_windows_current[hedge_ratio]),0,"#DCEAF4",0.2,"#A6CCE3",0.4,"#6BAED6",0.6,"#3182BD",0.8,"#08519C","#707070")
+		displayFolder: Backtest
+		lineageTag: e8fd48bf-fdb4-4ea2-8b99-5e02b360577f
+
+	measure 'Proxy Color' = SWITCH(SELECTEDVALUE(proxy_effectiveness_annual_current[proxy]),"HO","#2E8B57","WTI","#B85C38","BRENT","#7A6C9E","#707070")
+		displayFolder: Proxy
+		lineageTag: 64e013f6-85ad-47aa-bcca-d22b2e6128a0
+
+	measure 'Title 1.1' = IF([Insights Ready], VAR c=[Change Crack] VAR w=[Change WTI] RETURN IF(ABS(c)>=ABS(w),"Crack spread","WTI-equivalent") & " contributed " & FORMAT(IF(ABS(c)>=ABS(w),[Crack Share],1-[Crack Share]),"0.0%") & " of jet’s " & FORMAT([Change Jet],"+$0.000;-$0.000;$0.000") & "/gal trailing-year change", "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: a7e846f7-19d3-4aa7-9578-e4f1f09fbf86
+
+	measure 'Title 1.2' = IF([Insights Ready], "Jet moved from $" & FORMAT([Prior Jet],"0.000") & " to $" & FORMAT([Latest Jet],"0.000") & "/gal: crude plus crack reconcile exactly", "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: 891653bd-d6f5-47f3-a715-77462d964c5b
+
+	measure 'Title 2.1' = IF([Insights Ready], "Price levels: WTI " & FORMAT([Latest Price Level Correlation],"0.00") & "; daily returns: WTI " & FORMAT([Latest WTI Return Correlation],"0.00") & ", heating oil " & FORMAT([Latest HO Return Correlation],"0.00"), "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: 17492e83-18af-4c0d-977d-e5b4577d29ff
+
+	measure 'Title 2.2' = IF([Insights Ready], IF([HO Wins Years]>[Years Compared]/2,"Heating oil","WTI") & " out-tracked " & IF([HO Wins Years]>[Years Compared]/2,"WTI","heating oil") & " in " & FORMAT(IF([HO Wins Years]>[Years Compared]/2,[HO Wins Years],[Years Compared]-[HO Wins Years]),"0") & " of " & FORMAT([Years Compared],"0") & " years; WTI cleared 0.80 R² in " & FORMAT([WTI Years Effective],"0"), "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: e6c5d2c1-4604-4c4c-8cc8-254dcd90cd9c
+
+	measure 'Title 2.3' = IF([Insights Ready], "WTI changed " & FORMAT([Change WTI],"+$0.000;-$0.000;$0.000") & " vs jet " & FORMAT([Change Jet],"+$0.000;-$0.000;$0.000") & "/gal (" & FORMAT([WTI Offset],"0.0%") & "); heating oil " & FORMAT([Change HO],"+$0.000;-$0.000;$0.000"), "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: b1988feb-36da-4f04-85a1-11247dce89c0
+
+	measure 'Title 3.1' = IF([Insights Ready], "A one-year forward beat spot in " & FORMAT([Win Share],"0.0%") & " of " & FORMAT([Windows],"0") & " windows (mean " & FORMAT([Mean Savings Gal],"+$0.000;-$0.000;$0.000") & "/gal)", "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: 74224293-eaa8-4eae-8566-a02eae4f6697
+
+	measure 'Title 3.2' = IF([Insights Ready], "80% cover moved historical P95 overrun from $" & FORMAT([Historical P95 0],"0.00") & "B to $" & FORMAT([Historical P95 80],"0.00") & "B; expected cost change " & FORMAT([Historical Hedge Cost B],"+$0.00;-$0.00;$0.00") & "B/yr", "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: d8dc09d4-7e2d-4b2f-b505-9d9a2e733417
+
+	measure 'Title 3.3' = IF([Insights Ready]&&[Analytics Ready], "Synthetic " & FORMAT([Route Count],"0") & "-route schedule: " & IF(HASONEVALUE('Hedge Scenario'[scenario_id]),FORMAT(SELECTEDVALUE('Hedge Scenario'[hedge_ratio]),"0%") & " cover, " & FORMAT([Route Total Savings M],"+$0.00;-$0.00;$0.00") & "M savings","select one scenario") & "; " & FORMAT([B767 Share],"0.0%") & " of scheduled gallons on " & FORMAT([B767 Departures],"0") & " daily B767 departures", "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: 53f7fab6-7bd9-47e0-a22e-f26e3f5fa516
+
+	measure 'Title 4.1' = IF([Insights Ready]&&[Risk Ready], "Current drift " & FORMAT([Current mu],"0.0%") & "/yr ranks at " & FORMAT([Current mu_pct_rank],"0.0%") & " of " & FORMAT([Calibration Count],"0") & " calibrations; median " & FORMAT([Median Mu],"0.0%"), "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: b7c4c9fc-6301-4122-a1c3-547d674c7662
+
+	measure 'Title 4.2' = IF([Insights Ready]&&[Risk Ready], "EWM band covered " & FORMAT([EWM Band Coverage],"0.0%") & " of outcomes (nominal 90%); high-drift outcomes below P05: " & FORMAT([EWM High Drift Below P05],"0.0%"), "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: ab1d387c-c0ff-4ad5-bff2-6e59006ec253
+
+	measure 'Title 4.3' = IF([Insights Ready]&&[Risk Ready], "Model terminal median $" & FORMAT([Terminal Median],"0.000") & "/gal (" & FORMAT(DIVIDE([Terminal Median],[Latest Jet]),"0.0") & "× today); historical P95 average-price move " & FORMAT([Historical P95 Move],"+0.0%;-0.0%;0.0%"), "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: 0c4d4ecb-7f08-42d7-8b80-ee54336bd9ac
+
+	measure 'Title 4.4' = IF([Insights Ready]&&[Risk Ready], "3-sigma weekly moves occur " & FORMAT([Three Sigma Ratio],"0.0") & "× the normal-implied rate; excess kurtosis " & FORMAT([Tail Kurtosis],"0.0"), "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: bcd291ec-756c-4433-9282-cfe5942101c8
+
+	measure 'Title 5.1' = IF([Insights Ready]&&[Risk Ready], "Unhedged mean $" & FORMAT([Mean Cost B 0],"0.00") & "B (" & FORMAT([Mean Versus Run Rate],"+0.0%;-0.0%;0.0%") & " vs $" & FORMAT([Spot Run Rate B],"0.00") & "B run-rate); CVaR95 $" & FORMAT([CVaR95 B 0],"0.00") & "B → $" & FORMAT([CVaR95 B 80],"0.00") & "B at 80%", "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: 6ad857a9-251d-41e5-9d56-398e37193557
+
+	measure 'Title 5.2' = IF([Insights Ready]&&[Risk Ready], "80% cover changes expected cost: model " & FORMAT([Simulation Hedge Cost B],"+$0.00;-$0.00;$0.00") & "B; history " & FORMAT([Historical Hedge Cost B],"+$0.00;-$0.00;$0.00") & "B. Interpret the drift–carry gap.", "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: f91c791d-c140-49bf-a340-7dece9c326a0
+
+	measure 'Title 5.3' = IF([Insights Ready]&&[Risk Ready], "Hedge break-even is " & FORMAT([Break Even],"0.0%") & "; 80% cover at −30%: " & FORMAT([Shock -30 Difference],"+$0.00;-$0.00;$0.00") & "B, at +50%: " & FORMAT([Shock 50 Difference],"+$0.00;-$0.00;$0.00") & "B", "Unavailable — complete a current-source publication")
+		displayFolder: Headlines
+		lineageTag: 970c1a80-224d-4b6a-a37d-c04bfeb1f936
+
+	measure 'Subtitle 1.1' = "Actual EIA monthly averages; full history. Latest month may be partial."
+		displayFolder: Headlines
+		lineageTag: 04ccbf6f-d215-4c5a-a6f1-8253ce9ac18a
+
+	measure 'Subtitle 1.2' = "Crack $" & FORMAT([Latest Crack],"0.000") & "/gal = " & FORMAT([Crack Multiple],"0.0") & "× prior-years mean; jet full-sample rank " & FORMAT([Jet Rank],"0.0%")
+		displayFolder: Headlines
+		lineageTag: c65e9546-a8a6-4abe-bfcd-a51858bce109
+
+	measure 'Subtitle 2.1' = "90 calendar days, ≥20 paired log returns. Price-level, misleading (dashed grey)."
+		displayFolder: Headlines
+		lineageTag: a7b8ea71-720f-41cc-90c2-52ff540fdef8
+
+	measure 'Subtitle 2.2' = "Weekly returns; missing weeks break returns. Benchmark 0.80; tooltip: minimum-variance beta."
+		displayFolder: Headlines
+		lineageTag: a4b36ace-855b-4f14-a750-41818ba79be1
+
+	measure 'Subtitle 2.3' = "Actual spot changes. Position table: Synthetic fixture; linear spot proxies, not forward valuation."
+		displayFolder: Headlines
+		lineageTag: 6dbdd8d6-8302-4390-af13-fc91724b7350
+
+	measure 'Subtitle 3.1' = "Latest complete window rank " & FORMAT([Latest Window Rank],"0.0%") & "; overlapping windows, descriptive evidence, no independent-trial claim."
+		displayFolder: Headlines
+		lineageTag: 5beb95fc-8cf2-4ae3-9221-0973a24fa2fc
+
+	measure 'Subtitle 3.2' = "Reference carrier, 1.5B gal/yr | P95 of complete one-year purchase windows; means are arithmetic averages."
+		displayFolder: Headlines
+		lineageTag: fa028ab0-b9c5-4f44-b7c6-0559eb12fe3f
+
+	measure 'Subtitle 3.3' = "Synthetic fixture | Latest complete historical window rank " & FORMAT([Latest Window Rank],"0.0%") & "; fixture calendar differs from weekly purchase windows."
+		displayFolder: Headlines
+		lineageTag: 025e5a81-6c14-42a1-86ab-ca8b39668ca7
+
+	measure 'Subtitle 4.1' = "EWM μ and σ; full-sample μ interquartile band. Not a forecast."
+		displayFolder: Headlines
+		lineageTag: be76164a-e2b3-4392-bead-5f0996ec3072
+
+	measure 'Subtitle 4.2' = "10,000 common paths/window/model; one-year purchase averages excluding S0. Log-RMSE in tooltip."
+		displayFolder: Headlines
+		lineageTag: 61ebb2b2-56f7-400c-8ecb-47b50d2cb2d4
+
+	measure 'Subtitle 4.3' = "Extrapolation of trailing-year drift, not a forecast | P05–P95 outer, P25–P75 inner band; median solid | Reference carrier, 1.5B gal/yr"
+		displayFolder: Headlines
+		lineageTag: c42c32d7-b0e3-46d3-a7ed-cf706c997ad0
+
+	measure 'Subtitle 4.4' = "Tail multiples: 2σ " & FORMAT(CALCULATE([Tail Ratio],REMOVEFILTERS(),return_tail_frequency_current[threshold]=2),"0.0") & "×; 3σ " & FORMAT([Three Sigma Ratio],"0.0") & "×; 4σ " & FORMAT(CALCULATE([Tail Ratio],REMOVEFILTERS(),return_tail_frequency_current[threshold]=4),"0.0") & "×. Drift can overstate levels while normal shocks understate tail frequency; the errors do not cancel."
+		displayFolder: Headlines
+		lineageTag: 4d634527-0bce-4536-9e6f-9429fd0d4b9e
+
+	measure 'Subtitle 5.1' = "Reference carrier, 1.5B gal/yr | Common-path GBM; not a forecast. Fixed 0% and 80% series."
+		displayFolder: Headlines
+		lineageTag: 3e7710b3-7c46-41cb-bf58-7b2e33eeb766
+
+	measure 'Subtitle 5.2' = "Reference carrier, 1.5B gal/yr | VaR reduction equals coverage (20/40/60/80%) by construction."
+		displayFolder: Headlines
+		lineageTag: d22f474b-07e9-4803-abc0-18eb22ea01ad
+
+	measure 'Subtitle 5.3' = "Reference carrier, 1.5B gal/yr | Hedged minus unhedged cost; blue saving, red additional cost; signed labels."
+		displayFolder: Headlines
+		lineageTag: a785463d-078b-4609-a9f7-e6307d6359c6
+
+	measure 'Page 1' = "What actually drove the jet fuel spike?" & UNICHAR(10) & [Header]
+		displayFolder: Headlines
+		lineageTag: 31c569cc-020a-4cbc-97f0-88ea05a1163d
+
+	measure 'Page 2' = "Which hedge instrument actually tracks jet fuel?" & UNICHAR(10) & [Header]
+		displayFolder: Headlines
+		lineageTag: 09756096-4e1a-40cb-8fad-8ef53469cb30
+
+	measure 'Page 3' = "Did hedging pay? 16 years of rolling evidence" & UNICHAR(10) & [Header]
+		displayFolder: Headlines
+		lineageTag: 4a09d860-b979-425a-a08a-7ab1f69dd8de
+
+	measure 'Page 4' = "How far should we trust the simulation?" & UNICHAR(10) & [Header]
+		displayFolder: Headlines
+		lineageTag: dc602cbf-a94a-4711-95c9-7dce335f6f26
+
+	measure 'Page 5' = "What the model says about the hedge decision, read correctly" & UNICHAR(10) & [Header]
+		displayFolder: Headlines
+		lineageTag: 6ff3ba55-1ccf-43c0-804e-b9d4770f15b6
+
+	measure 'Bridge Low' = IF([Insights Ready],SWITCH(SELECTEDVALUE('Market Steps'[Step]),"Start",0,"Latest",0,"WTI change",MIN([Prior Jet],[Prior Jet]+[Change WTI]),"Crack change",MIN([Prior Jet]+[Change WTI],[Latest Jet])))
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: a4c5f883-7077-4ce7-a677-ab3135eab661
+
+	measure 'Bridge High' = IF([Insights Ready],SWITCH(SELECTEDVALUE('Market Steps'[Step]),"Start",[Prior Jet],"Latest",[Latest Jet],"WTI change",MAX([Prior Jet],[Prior Jet]+[Change WTI]),"Crack change",MAX([Prior Jet]+[Change WTI],[Latest Jet])))
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: d83c3078-750a-4766-9873-3ec7ead8c566
+
+	measure 'Bridge Label' = IF([Insights Ready],IF(SELECTEDVALUE('Market Steps'[Step]) IN {"Start","Latest"},FORMAT([Waterfall Value],"$0.000"),FORMAT([Waterfall Value],"+$0.000;-$0.000;$0.000")))
+		displayFolder: Market
+		lineageTag: 477f69c3-f179-479d-98e0-7e19e3d7f804
+
+	measure 'Bridge Color' = SWITCH(SELECTEDVALUE('Market Steps'[Step]),"WTI change","#B85C38","Crack change","#E0A100","#1F4E79")
+		displayFolder: Market
+		lineageTag: 62b83f9c-f132-474c-9d87-ca878bb0886e
+
+	measure 'Selected Hedge Ratio' = SELECTEDVALUE('Hedge Scenario'[hedge_ratio])
+		formatString: 0.0%
+		displayFolder: Backtest
+		lineageTag: c45810aa-c799-48fa-8938-b37d04df3f91
+
+	measure 'P95 Cost B' = SELECTEDVALUE('Risk Metrics'[p95_cost_b])
+		displayFolder: Simulation
+		lineageTag: 730f7a23-11c2-4128-a6f7-45a56ea34187
+
+	measure 'Incremental VaR95 B' = SELECTEDVALUE('Risk Metrics'[var_95_b])
+		displayFolder: Simulation
+		lineageTag: f3319cdb-e658-4671-8992-64ef440bd9a3
+
+	measure 'CVaR95 B' = SELECTEDVALUE('Risk Metrics'[cvar_95_b])
+		displayFolder: Simulation
+		lineageTag: 70fb8657-7115-4f47-b29e-bcb32c6a1775
+
+	measure 'VaR Reduction' = DIVIDE(SELECTEDVALUE('Risk Metrics'[var_reduction_pct]), 100)
+		displayFolder: Simulation
+		lineageTag: bc01564c-fce3-467d-b0b6-615b8e0728bd
+
+	measure 'Latest Monthly Jet' = VAR d=[Market Date] RETURN AVERAGEX(FILTER(ALL(market_decomposition_current),YEAR(market_decomposition_current[price_date])=YEAR(d)&&MONTH(market_decomposition_current[price_date])=MONTH(d)),market_decomposition_current[jet_fuel_gal])
+		formatString: 0.000
+		displayFolder: Market
+		lineageTag: 7b5e2b21-52af-456d-926e-6c6774531628
+
+	measure 'Latest Month Annotation' = IF([Insights Ready],"Latest month $" & FORMAT([Latest Monthly Jet],"0.000") & "/gal")
+		displayFolder: Headlines
+		lineageTag: 5fc7e341-4e34-4bc0-baf8-3119511a6ea2
+
+	measure 'HO R2' = CALCULATE([Proxy R2],proxy_effectiveness_annual_current[proxy]="HO")
+		formatString: 0.0%
+		displayFolder: Proxy
+		lineageTag: 16af477b-a5f0-4e89-a08d-2d5c87641552
+
+	measure 'HO Beta' = IF(SELECTEDVALUE(proxy_effectiveness_annual_current[year])<>"ALL",CALCULATE([Proxy Beta],proxy_effectiveness_annual_current[proxy]="HO"))
+		formatString: 0.000
+		displayFolder: Proxy
+		lineageTag: bcb07b8c-d3e9-45e9-9fe3-d5cd7bde95b6
+
+	measure 'WTI R2' = CALCULATE([Proxy R2],proxy_effectiveness_annual_current[proxy]="WTI")
+		formatString: 0.0%
+		displayFolder: Proxy
+		lineageTag: 5b6e7dd8-623f-4e85-973e-6ea221d7c6b3
+
+	measure 'WTI Beta' = IF(SELECTEDVALUE(proxy_effectiveness_annual_current[year])<>"ALL",CALCULATE([Proxy Beta],proxy_effectiveness_annual_current[proxy]="WTI"))
+		formatString: 0.000
+		displayFolder: Proxy
+		lineageTag: ec3fa4f6-d3e3-4acd-88c5-13ea4bb81123
+
+	measure 'BRENT R2' = CALCULATE([Proxy R2],proxy_effectiveness_annual_current[proxy]="BRENT")
+		formatString: 0.0%
+		displayFolder: Proxy
+		lineageTag: d70a5420-8411-4600-9277-79b852324dd6
+
+	measure 'BRENT Beta' = IF(SELECTEDVALUE(proxy_effectiveness_annual_current[year])<>"ALL",CALCULATE([Proxy Beta],proxy_effectiveness_annual_current[proxy]="BRENT"))
+		formatString: 0.000
+		displayFolder: Proxy
+		lineageTag: 0698c102-cea6-48d2-ae38-3e7f59e1c981
+
+	measure 'Route Concentration Title' = "B767s use " & FORMAT([B767 Share],"0.0%") & " of scheduled gallons"
+		displayFolder: Headlines
+		lineageTag: 81783288-c883-4252-b785-385b1422d2c1
+
+	measure 'Route Concentration Subtitle' = "Synthetic fixture | Hedge savings by route, $M"
+		displayFolder: Headlines
+		lineageTag: b1ca91b1-f2a8-468e-9edd-9310b921e2d9
+
 	column Value
 		dataType: int64
 		isHidden
+		lineageTag: fc104413-6a1b-4e98-b29e-c54c7453b94d
 		summarizeBy: none
 		sourceColumn: [Value]
 
@@ -9,799 +812,3 @@ table _Measures
 		mode: import
 		source = ROW("Value",1)
 
-	measure 'Analytics Ready' =
-			SELECTEDVALUE(reporting_readiness[analytics_ready],FALSE())
-		displayFolder: Status
-
-	measure 'Risk Ready' =
-			SELECTEDVALUE(reporting_readiness[risk_ready],FALSE())
-		displayFolder: Status
-
-	measure 'Insights Ready' =
-			SELECTEDVALUE(reporting_readiness[insights_ready],FALSE())
-		displayFolder: Status
-
-	measure 'Readiness' =
-			IF(COUNTROWS(reporting_readiness)<>1,"Unavailable",IF([Analytics Ready]&&[Risk Ready]&&[Insights Ready],"Ready","Stale"))
-		displayFolder: Status
-
-	measure 'Header' =
-			"Price as of " & IF(ISBLANK(SELECTEDVALUE(reporting_readiness[price_as_of])),"unavailable",FORMAT(SELECTEDVALUE(reporting_readiness[price_as_of]),"yyyy-MM-dd")) & "  |  " & [Readiness] & "  |  Simulation completed " & IF(ISBLANK(SELECTEDVALUE(reporting_readiness[simulation_completed_at])),"unavailable",FORMAT(SELECTEDVALUE(reporting_readiness[simulation_completed_at]),"yyyy-MM-dd HH:mm"))
-		displayFolder: Status
-
-	measure 'Simulation Run' =
-			SELECTEDVALUE(reporting_readiness[simulation_run_id],"Unavailable")
-		displayFolder: Status
-
-	measure 'Scenario Selector' =
-			"Synthetic fixture scenario"
-		displayFolder: Status
-
-	measure 'Fuel Cost USD' =
-			IF(HASONEVALUE('Route Costs'[scenario_id]), SUM('Route Costs'[hedged_cost_usd]), BLANK())
-		displayFolder: Backtest
-
-	measure 'Unhedged Cost USD' =
-			CALCULATE(SUM('Route Costs'[unhedged_cost_usd]), REMOVEFILTERS('Route Costs'[scenario_id]),
-			    REMOVEFILTERS('Route Costs'[hedge_ratio]), REMOVEFILTERS('Hedge Scenario'), 'Route Costs'[hedge_ratio] = 0)
-		displayFolder: Backtest
-
-	measure 'Fuel Gallons' =
-			CALCULATE(SUM('Route Costs'[monthly_gallons]), REMOVEFILTERS('Route Costs'[scenario_id]),
-			    REMOVEFILTERS('Route Costs'[hedge_ratio]), REMOVEFILTERS('Hedge Scenario'), 'Route Costs'[hedge_ratio] = 0)
-		displayFolder: Backtest
-
-	measure 'Mean Cost B' =
-			SELECTEDVALUE('Risk Metrics'[mean_cost_b])
-		displayFolder: Simulation
-
-	measure 'P95 Cost B' =
-			SELECTEDVALUE('Risk Metrics'[p95_cost_b])
-		displayFolder: Simulation
-
-	measure 'Incremental VaR95 B' =
-			SELECTEDVALUE('Risk Metrics'[var_95_b])
-		displayFolder: Simulation
-
-	measure 'CVaR95 B' =
-			SELECTEDVALUE('Risk Metrics'[cvar_95_b])
-		displayFolder: Simulation
-
-	measure 'VaR Reduction' =
-			DIVIDE(SELECTEDVALUE('Risk Metrics'[var_reduction_pct]), 100)
-		displayFolder: Simulation
-
-	measure 'Market Date' =
-			CALCULATE(MAX(market_decomposition_current[price_date]),REMOVEFILTERS())
-		displayFolder: Market
-		formatString: yyyy-MM-dd
-
-	measure 'Latest Jet' =
-			VAR d=[Market Date] RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[jet_fuel_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=d)
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Prior Jet' =
-			VAR d=[Market Date] VAR p=MAXX(FILTER(ALL(market_decomposition_current),market_decomposition_current[price_date]<=EDATE(d,-12)),market_decomposition_current[price_date]) RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[jet_fuel_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=p)
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Change Jet' =
-			IF([Insights Ready],[Latest Jet]-[Prior Jet])
-		displayFolder: Market
-		formatString: +0.000;-0.000;0.000
-
-	measure 'Latest WTI' =
-			VAR d=[Market Date] RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[wti_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=d)
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Prior WTI' =
-			VAR d=[Market Date] VAR p=MAXX(FILTER(ALL(market_decomposition_current),market_decomposition_current[price_date]<=EDATE(d,-12)),market_decomposition_current[price_date]) RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[wti_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=p)
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Change WTI' =
-			IF([Insights Ready],[Latest WTI]-[Prior WTI])
-		displayFolder: Market
-		formatString: +0.000;-0.000;0.000
-
-	measure 'Latest HO' =
-			VAR d=[Market Date] RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[heating_oil_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=d)
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Prior HO' =
-			VAR d=[Market Date] VAR p=MAXX(FILTER(ALL(market_decomposition_current),market_decomposition_current[price_date]<=EDATE(d,-12)),market_decomposition_current[price_date]) RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[heating_oil_gal]),REMOVEFILTERS(),market_decomposition_current[price_date]=p)
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Change HO' =
-			IF([Insights Ready],[Latest HO]-[Prior HO])
-		displayFolder: Market
-		formatString: +0.000;-0.000;0.000
-
-	measure 'Latest Crack' =
-			VAR d=[Market Date] RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[crack_spread]),REMOVEFILTERS(),market_decomposition_current[price_date]=d)
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Prior Crack' =
-			VAR d=[Market Date] VAR p=MAXX(FILTER(ALL(market_decomposition_current),market_decomposition_current[price_date]<=EDATE(d,-12)),market_decomposition_current[price_date]) RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[crack_spread]),REMOVEFILTERS(),market_decomposition_current[price_date]=p)
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Change Crack' =
-			IF([Insights Ready],[Latest Crack]-[Prior Crack])
-		displayFolder: Market
-		formatString: +0.000;-0.000;0.000
-
-	measure 'WTI Monthly' =
-			AVERAGE(market_decomposition_current[wti_gal])
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Crack Monthly' =
-			AVERAGE(market_decomposition_current[crack_spread])
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Latest Monthly Jet' =
-			VAR d=[Market Date] RETURN AVERAGEX(FILTER(ALL(market_decomposition_current),YEAR(market_decomposition_current[price_date])=YEAR(d)&&MONTH(market_decomposition_current[price_date])=MONTH(d)),market_decomposition_current[jet_fuel_gal])
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Latest Month Annotation' =
-			IF([Insights Ready],"Latest month $" & FORMAT([Latest Monthly Jet],"0.000") & "/gal")
-		displayFolder: Headlines
-
-	measure 'Crack Historical Mean' =
-			VAR y=YEAR([Market Date]) RETURN AVERAGEX(FILTER(ALL(market_decomposition_current),YEAR(market_decomposition_current[price_date])<y),market_decomposition_current[crack_spread])
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Crack Share' =
-			DIVIDE([Change Crack],[Change Jet])
-		displayFolder: Market
-		formatString: 0.0%
-
-	measure 'WTI Offset' =
-			DIVIDE([Change WTI],[Change Jet])
-		displayFolder: Market
-		formatString: 0.0%
-
-	measure 'Crack Multiple' =
-			DIVIDE([Latest Crack],[Crack Historical Mean])
-		displayFolder: Market
-		formatString: 0.0
-
-	measure 'Jet Rank' =
-			VAR d=[Market Date] RETURN CALCULATE(SELECTEDVALUE(market_decomposition_current[jet_pct_rank_full_history]),REMOVEFILTERS(),market_decomposition_current[price_date]=d)
-		displayFolder: Market
-		formatString: 0.0%
-
-	measure 'Waterfall Value' =
-			IF([Insights Ready],SWITCH(SELECTEDVALUE('Market Steps'[Step]),"Start",[Prior Jet],"WTI change",[Change WTI],"Crack change",[Change Crack],"Latest",[Latest Jet]))
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Bridge Low' =
-			IF([Insights Ready],SWITCH(SELECTEDVALUE('Market Steps'[Step]),"Start",0,"Latest",0,"WTI change",MIN([Prior Jet],[Prior Jet]+[Change WTI]),"Crack change",MIN([Prior Jet]+[Change WTI],[Latest Jet])))
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Bridge High' =
-			IF([Insights Ready],SWITCH(SELECTEDVALUE('Market Steps'[Step]),"Start",[Prior Jet],"Latest",[Latest Jet],"WTI change",MAX([Prior Jet],[Prior Jet]+[Change WTI]),"Crack change",MAX([Prior Jet]+[Change WTI],[Latest Jet])))
-		displayFolder: Market
-		formatString: 0.000
-
-	measure 'Bridge Label' =
-			IF([Insights Ready],IF(SELECTEDVALUE('Market Steps'[Step]) IN {"Start","Latest"},FORMAT([Waterfall Value],"$0.000"),FORMAT([Waterfall Value],"+$0.000;-$0.000;$0.000")))
-		displayFolder: Market
-
-	measure 'Bridge Color' =
-			SWITCH(SELECTEDVALUE('Market Steps'[Step]),"WTI change","#B85C38","Crack change","#E0A100","#1F4E79")
-		displayFolder: Market
-
-	measure 'Change Per Gallon' =
-			SWITCH(SELECTEDVALUE('Instruments'[Instrument]),"Jet",[Change Jet],"HO",[Change HO],"WTI",[Change WTI])
-		displayFolder: Market
-		formatString: +0.000;-0.000;0.000
-
-	measure 'Price Level Correlation' =
-			IF(MAX(proxy_return_correlation_current[price_date])>EDATE([Market Date],-36),SELECTEDVALUE(proxy_return_correlation_current[price_level_corr_jet_wti_90d]))
-		displayFolder: Proxy
-		formatString: 0.000
-
-	measure 'Latest Price Level Correlation' =
-			VAR d=MAXX(ALL(proxy_return_correlation_current),proxy_return_correlation_current[price_date]) RETURN CALCULATE([Price Level Correlation],REMOVEFILTERS(),proxy_return_correlation_current[price_date]=d)
-		displayFolder: Proxy
-		formatString: 0.000
-
-	measure 'WTI Return Correlation' =
-			IF(MAX(proxy_return_correlation_current[price_date])>EDATE([Market Date],-36),SELECTEDVALUE(proxy_return_correlation_current[ret_corr_jet_wti_90d]))
-		displayFolder: Proxy
-		formatString: 0.000
-
-	measure 'Latest WTI Return Correlation' =
-			VAR d=MAXX(ALL(proxy_return_correlation_current),proxy_return_correlation_current[price_date]) RETURN CALCULATE([WTI Return Correlation],REMOVEFILTERS(),proxy_return_correlation_current[price_date]=d)
-		displayFolder: Proxy
-		formatString: 0.000
-
-	measure 'HO Return Correlation' =
-			IF(MAX(proxy_return_correlation_current[price_date])>EDATE([Market Date],-36),SELECTEDVALUE(proxy_return_correlation_current[ret_corr_jet_ho_90d]))
-		displayFolder: Proxy
-		formatString: 0.000
-
-	measure 'Latest HO Return Correlation' =
-			VAR d=MAXX(ALL(proxy_return_correlation_current),proxy_return_correlation_current[price_date]) RETURN CALCULATE([HO Return Correlation],REMOVEFILTERS(),proxy_return_correlation_current[price_date]=d)
-		displayFolder: Proxy
-		formatString: 0.000
-
-	measure 'Proxy R2' =
-			IF(SELECTEDVALUE(proxy_effectiveness_annual_current[year])<>"ALL",SELECTEDVALUE(proxy_effectiveness_annual_current[r2]))
-		displayFolder: Proxy
-		formatString: 0.0%
-
-	measure 'Proxy Beta' =
-			SELECTEDVALUE(proxy_effectiveness_annual_current[min_var_beta])
-		displayFolder: Proxy
-		formatString: 0.000
-
-	measure 'HO R2' =
-			CALCULATE([Proxy R2],proxy_effectiveness_annual_current[proxy]="HO")
-		displayFolder: Proxy
-		formatString: 0.0%
-
-	measure 'HO Beta' =
-			IF(SELECTEDVALUE(proxy_effectiveness_annual_current[year])<>"ALL",CALCULATE([Proxy Beta],proxy_effectiveness_annual_current[proxy]="HO"))
-		displayFolder: Proxy
-		formatString: 0.000
-
-	measure 'WTI R2' =
-			CALCULATE([Proxy R2],proxy_effectiveness_annual_current[proxy]="WTI")
-		displayFolder: Proxy
-		formatString: 0.0%
-
-	measure 'WTI Beta' =
-			IF(SELECTEDVALUE(proxy_effectiveness_annual_current[year])<>"ALL",CALCULATE([Proxy Beta],proxy_effectiveness_annual_current[proxy]="WTI"))
-		displayFolder: Proxy
-		formatString: 0.000
-
-	measure 'BRENT R2' =
-			CALCULATE([Proxy R2],proxy_effectiveness_annual_current[proxy]="BRENT")
-		displayFolder: Proxy
-		formatString: 0.0%
-
-	measure 'BRENT Beta' =
-			IF(SELECTEDVALUE(proxy_effectiveness_annual_current[year])<>"ALL",CALCULATE([Proxy Beta],proxy_effectiveness_annual_current[proxy]="BRENT"))
-		displayFolder: Proxy
-		formatString: 0.000
-
-	measure 'Years Compared' =
-			COUNTROWS(FILTER(ALL(proxy_effectiveness_annual_current[year]),proxy_effectiveness_annual_current[year]<>"ALL"))
-		displayFolder: Proxy
-		formatString: 0
-
-	measure 'HO Wins Years' =
-			VAR years=FILTER(ALL(proxy_effectiveness_annual_current[year]),proxy_effectiveness_annual_current[year]<>"ALL") RETURN IF([Insights Ready],COUNTROWS(FILTER(years,
-			        CALCULATE(SELECTEDVALUE(proxy_effectiveness_annual_current[r2]),proxy_effectiveness_annual_current[proxy]="HO")>CALCULATE(SELECTEDVALUE(proxy_effectiveness_annual_current[r2]),proxy_effectiveness_annual_current[proxy]="WTI")))+0)
-		displayFolder: Proxy
-		formatString: 0
-
-	measure 'WTI Years Effective' =
-			IF([Insights Ready],COUNTROWS(FILTER(ALL(proxy_effectiveness_annual_current),proxy_effectiveness_annual_current[year]<>"ALL"&&proxy_effectiveness_annual_current[proxy]="WTI"&&proxy_effectiveness_annual_current[r2]>=0.8))+0)
-		displayFolder: Proxy
-		formatString: 0
-
-	measure 'Windows' =
-			COUNTROWS(FILTER(ALL(hedge_backtest_windows_current),hedge_backtest_windows_current[hedge_ratio]=0))
-		displayFolder: Backtest
-		formatString: 0
-
-	measure 'Win Share' =
-			DIVIDE(COUNTROWS(FILTER(FILTER(ALL(hedge_backtest_windows_current),hedge_backtest_windows_current[hedge_ratio]=0),hedge_backtest_windows_current[hedge_won]))+0,[Windows])
-		displayFolder: Backtest
-		formatString: 0.0%
-
-	measure 'Mean Savings Gal' =
-			AVERAGEX(FILTER(ALL(hedge_backtest_windows_current),hedge_backtest_windows_current[hedge_ratio]=0),hedge_backtest_windows_current[savings_per_gal])
-		displayFolder: Backtest
-		formatString: +$0.000;-$0.000;$0.000
-
-	measure 'Latest Window Rank' =
-			CALCULATE(SELECTEDVALUE(hedge_backtest_windows_current[window_pct_rank]),REMOVEFILTERS(),hedge_backtest_windows_current[hedge_ratio]=0,hedge_backtest_windows_current[is_latest_complete]=TRUE())
-		displayFolder: Backtest
-		formatString: 0.0%
-
-	measure 'Window Savings' =
-			CALCULATE(SELECTEDVALUE(hedge_backtest_windows_current[savings_per_gal]),hedge_backtest_windows_current[hedge_ratio]=0)
-		displayFolder: Backtest
-		formatString: +0.000;-0.000;0.000
-
-	measure 'Mean Overrun B' =
-			IF(HASONEVALUE(hedge_backtest_windows_current[hedge_ratio]),AVERAGE(hedge_backtest_windows_current[budget_overrun_b]))
-		displayFolder: Backtest
-		formatString: 0.00
-
-	measure 'P95 Overrun B' =
-			IF(HASONEVALUE(hedge_backtest_windows_current[hedge_ratio]),PERCENTILEX.INC(hedge_backtest_windows_current,hedge_backtest_windows_current[budget_overrun_b],0.95))
-		displayFolder: Backtest
-		formatString: 0.00
-
-	measure 'Historical Mean 0' =
-			CALCULATE([Mean Overrun B],REMOVEFILTERS(),hedge_backtest_windows_current[hedge_ratio]=0.0)
-		displayFolder: Backtest
-		formatString: 0.00
-
-	measure 'Historical P95 0' =
-			CALCULATE([P95 Overrun B],REMOVEFILTERS(),hedge_backtest_windows_current[hedge_ratio]=0.0)
-		displayFolder: Backtest
-		formatString: 0.00
-
-	measure 'Historical Mean 80' =
-			CALCULATE([Mean Overrun B],REMOVEFILTERS(),hedge_backtest_windows_current[hedge_ratio]=0.8)
-		displayFolder: Backtest
-		formatString: 0.00
-
-	measure 'Historical P95 80' =
-			CALCULATE([P95 Overrun B],REMOVEFILTERS(),hedge_backtest_windows_current[hedge_ratio]=0.8)
-		displayFolder: Backtest
-		formatString: 0.00
-
-	measure 'Historical Hedge Cost B' =
-			IF([Insights Ready],[Historical Mean 80]-[Historical Mean 0])
-		displayFolder: Backtest
-		formatString: +0.00;-0.00;0.00
-
-	measure 'Historical P95 Move' =
-			PERCENTILEX.INC(FILTER(ALL(hedge_backtest_windows_current),hedge_backtest_windows_current[hedge_ratio]=0),DIVIDE(hedge_backtest_windows_current[realized_avg],hedge_backtest_windows_current[s0])-1,0.95)
-		displayFolder: Backtest
-		formatString: 0.0%
-
-	measure 'Route Savings M' =
-			IF(HASONEVALUE('Hedge Scenario'[scenario_id]),SUM('Route Costs'[hedge_savings_usd])/1000000)
-		displayFolder: Backtest
-		formatString: 0.00
-
-	measure 'Route Total Savings M' =
-			CALCULATE([Route Savings M],REMOVEFILTERS(dim_route),REMOVEFILTERS(dim_month))
-		displayFolder: Backtest
-		formatString: 0.00
-
-	measure 'Route Count' =
-			COUNTROWS(ALL(dim_route))
-		displayFolder: Backtest
-		formatString: 0
-
-	measure 'Selected Hedge Ratio' =
-			SELECTEDVALUE('Hedge Scenario'[hedge_ratio])
-		displayFolder: Backtest
-		formatString: 0.0%
-
-	measure 'Route Cost M' =
-			DIVIDE([Fuel Cost USD],1000000)
-		displayFolder: Backtest
-		formatString: 0.00
-
-	measure 'Route Unhedged M' =
-			DIVIDE([Unhedged Cost USD],1000000)
-		displayFolder: Backtest
-		formatString: 0.00
-
-	measure 'B767 Share' =
-			DIVIDE(SUMX(FILTER(ALL(dim_route),dim_route[aircraft_type]="B767"),dim_route[avg_fuel_burn_gal]*dim_route[daily_frequencies]),SUMX(ALL(dim_route),dim_route[avg_fuel_burn_gal]*dim_route[daily_frequencies]))
-		displayFolder: Backtest
-		formatString: 0.0%
-
-	measure 'B767 Departures' =
-			SUMX(FILTER(ALL(dim_route),dim_route[aircraft_type]="B767"),dim_route[daily_frequencies])
-		displayFolder: Backtest
-		formatString: 0
-
-	measure 'Route Concentration Title' =
-			"B767s use " & FORMAT([B767 Share],"0.0%") & " of scheduled gallons"
-		displayFolder: Headlines
-
-	measure 'Route Concentration Subtitle' =
-			"Synthetic fixture | Hedge savings by route, $M"
-		displayFolder: Headlines
-
-	measure 'Current mu' =
-			CALCULATE(SELECTEDVALUE(calibration_history_current[mu]),REMOVEFILTERS(),calibration_history_current[is_current]=TRUE())
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Current sigma' =
-			CALCULATE(SELECTEDVALUE(calibration_history_current[sigma]),REMOVEFILTERS(),calibration_history_current[is_current]=TRUE())
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Current mu_pct_rank' =
-			CALCULATE(SELECTEDVALUE(calibration_history_current[mu_pct_rank]),REMOVEFILTERS(),calibration_history_current[is_current]=TRUE())
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Current sigma_pct_rank' =
-			CALCULATE(SELECTEDVALUE(calibration_history_current[sigma_pct_rank]),REMOVEFILTERS(),calibration_history_current[is_current]=TRUE())
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Calibration Count' =
-			COUNTROWS(ALL(calibration_history_current))
-		displayFolder: Simulation
-		formatString: 0
-
-	measure 'Median Mu' =
-			MEDIANX(ALL(calibration_history_current),calibration_history_current[mu])
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'MU' =
-			SELECTEDVALUE(calibration_history_current[mu])
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'SIGMA' =
-			SELECTEDVALUE(calibration_history_current[sigma])
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Mu IQR Low' =
-			PERCENTILEX.INC(ALL(calibration_history_current),calibration_history_current[mu],0.25)
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Mu IQR High' =
-			PERCENTILEX.INC(ALL(calibration_history_current),calibration_history_current[mu],0.75)
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Band Coverage' =
-			DIVIDE(COUNTROWS(FILTER(forecast_backtest_current,forecast_backtest_current[inside_band]))+0,COUNTROWS(forecast_backtest_current))
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Below P05' =
-			DIVIDE(COUNTROWS(FILTER(forecast_backtest_current,forecast_backtest_current[below_p05]))+0,COUNTROWS(forecast_backtest_current))
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'High Drift Below P05' =
-			CALCULATE([Below P05],forecast_backtest_current[high_drift]=TRUE())
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Log RMSE' =
-			SQRT(AVERAGEX(forecast_backtest_current,forecast_backtest_current[log_err_p50]^2))
-		displayFolder: Simulation
-		formatString: 0.000
-
-	measure 'EWM Band Coverage' =
-			CALCULATE([Band Coverage],REMOVEFILTERS(),forecast_backtest_current[drift_model]="EWM")
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'EWM High Drift Below P05' =
-			CALCULATE([High Drift Below P05],REMOVEFILTERS(),forecast_backtest_current[drift_model]="EWM")
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Fan P05' =
-			SELECTEDVALUE(price_fan_current[p05_price_gal])
-		displayFolder: Simulation
-		formatString: 0.000
-
-	measure 'Fan P25' =
-			SELECTEDVALUE(price_fan_current[p25_price_gal])
-		displayFolder: Simulation
-		formatString: 0.000
-
-	measure 'Fan Median' =
-			SELECTEDVALUE(price_fan_current[p50_price_gal])
-		displayFolder: Simulation
-		formatString: 0.000
-
-	measure 'Fan P75' =
-			SELECTEDVALUE(price_fan_current[p75_price_gal])
-		displayFolder: Simulation
-		formatString: 0.000
-
-	measure 'Fan P95' =
-			SELECTEDVALUE(price_fan_current[p95_price_gal])
-		displayFolder: Simulation
-		formatString: 0.000
-
-	measure 'Terminal Median' =
-			VAR t=MAXX(ALL(price_fan_current),price_fan_current[step]) RETURN CALCULATE([Fan Median],REMOVEFILTERS(),price_fan_current[step]=t)
-		displayFolder: Simulation
-		formatString: 0.000
-
-	measure 'Mean Cost B 0' =
-			CALCULATE([Mean Cost B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.0)
-		displayFolder: Simulation
-		formatString: 0.00
-
-	measure 'Mean Cost B 80' =
-			CALCULATE([Mean Cost B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.8)
-		displayFolder: Simulation
-		formatString: 0.00
-
-	measure 'P95 Cost B 0' =
-			CALCULATE([P95 Cost B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.0)
-		displayFolder: Simulation
-		formatString: 0.00
-
-	measure 'P95 Cost B 80' =
-			CALCULATE([P95 Cost B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.8)
-		displayFolder: Simulation
-		formatString: 0.00
-
-	measure 'CVaR95 B 0' =
-			CALCULATE([CVaR95 B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.0)
-		displayFolder: Simulation
-		formatString: 0.00
-
-	measure 'CVaR95 B 80' =
-			CALCULATE([CVaR95 B],REMOVEFILTERS(),'Risk Metrics'[hedge_ratio]=0.8)
-		displayFolder: Simulation
-		formatString: 0.00
-
-	measure 'Spot Run Rate B' =
-			[Latest Jet]*1.5
-		displayFolder: Simulation
-		formatString: 0.00
-
-	measure 'Simulation Hedge Cost B' =
-			IF([Risk Ready],[Mean Cost B 80]-[Mean Cost B 0])
-		displayFolder: Simulation
-		formatString: +0.00;-0.00;0.00
-
-	measure 'Mean Versus Run Rate' =
-			IF([Risk Ready]&&[Insights Ready],DIVIDE([Mean Cost B 0],[Spot Run Rate B])-1)
-		displayFolder: Simulation
-		formatString: +0.0%;-0.0%;0.0%
-
-	measure 'Model History Cost' =
-			IF([Readiness]="Ready",SWITCH(SELECTEDVALUE('Cost Basis'[Basis]),"Simulation",[Simulation Hedge Cost B],"History",[Historical Hedge Cost B]))
-		displayFolder: Simulation
-		formatString: +0.00;-0.00;0.00
-
-	measure 'Histogram Paths' =
-			IF(SELECTEDVALUE(cost_histogram_current[hedge_ratio]) IN {0,0.8},SUM(cost_histogram_current[path_count]))
-		displayFolder: Simulation
-		formatString: #,0
-
-	measure 'Observed Tail' =
-			SELECTEDVALUE(return_tail_frequency_current[observed_share])
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Normal Tail' =
-			SELECTEDVALUE(return_tail_frequency_current[normal_share])
-		displayFolder: Simulation
-		formatString: 0.0%
-
-	measure 'Tail Ratio' =
-			SELECTEDVALUE(return_tail_frequency_current[ratio])
-		displayFolder: Simulation
-		formatString: 0.0
-
-	measure 'Kurtosis' =
-			SELECTEDVALUE(return_tail_frequency_current[excess_kurtosis])
-		displayFolder: Simulation
-		formatString: 0.0
-
-	measure 'Three Sigma Ratio' =
-			CALCULATE([Tail Ratio],REMOVEFILTERS(),return_tail_frequency_current[threshold]=3)
-		displayFolder: Simulation
-		formatString: 0.0
-
-	measure 'Tail Kurtosis' =
-			CALCULATE([Kurtosis],REMOVEFILTERS(),return_tail_frequency_current[threshold]=3)
-		displayFolder: Simulation
-		formatString: 0.0
-
-	measure 'Sensitivity Difference B' =
-			IF(HASONEVALUE(v_hedge_sensitivity[hedge_ratio])&&HASONEVALUE(v_hedge_sensitivity[price_change_pct]),SELECTEDVALUE(v_hedge_sensitivity[hedged_cost_b])-SELECTEDVALUE(v_hedge_sensitivity[unhedged_cost_b]))
-		displayFolder: Scenario
-		formatString: +0.00;-0.00;0.00
-
-	measure 'Break Even' =
-			EXP(0.04)-1
-		displayFolder: Scenario
-		formatString: 0.0%
-
-	measure 'Shock -30 Difference' =
-			CALCULATE([Sensitivity Difference B],REMOVEFILTERS(),v_hedge_sensitivity[hedge_ratio]=0.8,v_hedge_sensitivity[price_change_pct]=-30)
-		displayFolder: Scenario
-		formatString: +0.00;-0.00;0.00
-
-	measure 'Shock 50 Difference' =
-			CALCULATE([Sensitivity Difference B],REMOVEFILTERS(),v_hedge_sensitivity[hedge_ratio]=0.8,v_hedge_sensitivity[price_change_pct]=50)
-		displayFolder: Scenario
-		formatString: +0.00;-0.00;0.00
-
-	measure 'Nominal Coverage' =
-			IF([Insights Ready],0.9)
-		displayFolder: Simulation
-		formatString: 0%
-
-	measure 'Effective Benchmark' =
-			IF([Insights Ready],0.8)
-		displayFolder: Proxy
-		formatString: 0.00
-
-	measure 'Historical P95 Price' =
-			[Latest Jet]*(1+[Historical P95 Move])
-		displayFolder: Simulation
-		formatString: 0.000
-
-	measure 'Forward Price' =
-			[Latest Jet]*EXP(0.04)
-		displayFolder: Simulation
-		formatString: 0.000
-
-	measure 'Readiness Color' =
-			SWITCH([Readiness],"Ready","#2E8B57","Stale","#B85C38","#707070")
-		displayFolder: Status
-
-	measure 'Sensitivity Magnitude' =
-			VAR c=[Sensitivity Difference B] VAR cap=MAXX(ALL(v_hedge_sensitivity),ABS(v_hedge_sensitivity[hedged_cost_b]-v_hedge_sensitivity[unhedged_cost_b])) RETURN DIVIDE(ABS(c),cap)
-		displayFolder: Scenario
-
-	measure 'Sensitivity Color' =
-			VAR c=[Sensitivity Difference B] VAR s=[Sensitivity Magnitude] RETURN SWITCH(TRUE(),ISBLANK(c)||c=0,"#FFFFFF",c<0&&s>0.66,"#1F4E79",c<0&&s>0.33,"#82B5D5",c<0,"#D7E8F4",s>0.66,"#B85C38",s>0.33,"#E49C8D","#F3D9D3")
-		displayFolder: Scenario
-
-	measure 'Sensitivity Font' =
-			IF([Sensitivity Magnitude]>0.66,"#FFFFFF","#172B3A")
-		displayFolder: Scenario
-
-	measure 'Ratio Color' =
-			SWITCH(SELECTEDVALUE(hedge_backtest_windows_current[hedge_ratio]),0,"#DCEAF4",0.2,"#A6CCE3",0.4,"#6BAED6",0.6,"#3182BD",0.8,"#08519C","#707070")
-		displayFolder: Backtest
-
-	measure 'Proxy Color' =
-			SWITCH(SELECTEDVALUE(proxy_effectiveness_annual_current[proxy]),"HO","#2E8B57","WTI","#B85C38","BRENT","#7A6C9E","#707070")
-		displayFolder: Proxy
-
-	measure 'Title 1.1' =
-			IF([Insights Ready], VAR c=[Change Crack] VAR w=[Change WTI] RETURN IF(ABS(c)>=ABS(w),"Crack spread","WTI-equivalent") & " contributed " & FORMAT(IF(ABS(c)>=ABS(w),[Crack Share],1-[Crack Share]),"0.0%") & " of jet’s " & FORMAT([Change Jet],"+$0.000;-$0.000;$0.000") & "/gal trailing-year change", "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 1.2' =
-			IF([Insights Ready], "Jet moved from $" & FORMAT([Prior Jet],"0.000") & " to $" & FORMAT([Latest Jet],"0.000") & "/gal: crude plus crack reconcile exactly", "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 2.1' =
-			IF([Insights Ready], "Price levels: WTI " & FORMAT([Latest Price Level Correlation],"0.00") & "; daily returns: WTI " & FORMAT([Latest WTI Return Correlation],"0.00") & ", heating oil " & FORMAT([Latest HO Return Correlation],"0.00"), "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 2.2' =
-			IF([Insights Ready], IF([HO Wins Years]>[Years Compared]/2,"Heating oil","WTI") & " out-tracked " & IF([HO Wins Years]>[Years Compared]/2,"WTI","heating oil") & " in " & FORMAT(IF([HO Wins Years]>[Years Compared]/2,[HO Wins Years],[Years Compared]-[HO Wins Years]),"0") & " of " & FORMAT([Years Compared],"0") & " years; WTI cleared 0.80 R² in " & FORMAT([WTI Years Effective],"0"), "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 2.3' =
-			IF([Insights Ready], "WTI changed " & FORMAT([Change WTI],"+$0.000;-$0.000;$0.000") & " vs jet " & FORMAT([Change Jet],"+$0.000;-$0.000;$0.000") & "/gal (" & FORMAT([WTI Offset],"0.0%") & "); heating oil " & FORMAT([Change HO],"+$0.000;-$0.000;$0.000"), "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 3.1' =
-			IF([Insights Ready], "A one-year forward beat spot in " & FORMAT([Win Share],"0.0%") & " of " & FORMAT([Windows],"0") & " windows (mean " & FORMAT([Mean Savings Gal],"+$0.000;-$0.000;$0.000") & "/gal)", "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 3.2' =
-			IF([Insights Ready], "80% cover moved historical P95 overrun from $" & FORMAT([Historical P95 0],"0.00") & "B to $" & FORMAT([Historical P95 80],"0.00") & "B; expected cost change " & FORMAT([Historical Hedge Cost B],"+$0.00;-$0.00;$0.00") & "B/yr", "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 3.3' =
-			IF([Insights Ready]&&[Analytics Ready], "Synthetic " & FORMAT([Route Count],"0") & "-route schedule: " & IF(HASONEVALUE('Hedge Scenario'[scenario_id]),FORMAT(SELECTEDVALUE('Hedge Scenario'[hedge_ratio]),"0%") & " cover, " & FORMAT([Route Total Savings M],"+$0.00;-$0.00;$0.00") & "M savings","select one scenario") & "; " & FORMAT([B767 Share],"0.0%") & " of scheduled gallons on " & FORMAT([B767 Departures],"0") & " daily B767 departures", "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 4.1' =
-			IF([Insights Ready]&&[Risk Ready], "Current drift " & FORMAT([Current mu],"0.0%") & "/yr ranks at " & FORMAT([Current mu_pct_rank],"0.0%") & " of " & FORMAT([Calibration Count],"0") & " calibrations; median " & FORMAT([Median Mu],"0.0%"), "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 4.2' =
-			IF([Insights Ready]&&[Risk Ready], "EWM band covered " & FORMAT([EWM Band Coverage],"0.0%") & " of outcomes (nominal 90%); high-drift outcomes below P05: " & FORMAT([EWM High Drift Below P05],"0.0%"), "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 4.3' =
-			IF([Insights Ready]&&[Risk Ready], "Model terminal median $" & FORMAT([Terminal Median],"0.000") & "/gal (" & FORMAT(DIVIDE([Terminal Median],[Latest Jet]),"0.0") & "× today); historical P95 average-price move " & FORMAT([Historical P95 Move],"+0.0%;-0.0%;0.0%"), "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 4.4' =
-			IF([Insights Ready]&&[Risk Ready], "3-sigma weekly moves occur " & FORMAT([Three Sigma Ratio],"0.0") & "× the normal-implied rate; excess kurtosis " & FORMAT([Tail Kurtosis],"0.0"), "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 5.1' =
-			IF([Insights Ready]&&[Risk Ready], "Unhedged mean $" & FORMAT([Mean Cost B 0],"0.00") & "B (" & FORMAT([Mean Versus Run Rate],"+0.0%;-0.0%;0.0%") & " vs $" & FORMAT([Spot Run Rate B],"0.00") & "B run-rate); CVaR95 $" & FORMAT([CVaR95 B 0],"0.00") & "B → $" & FORMAT([CVaR95 B 80],"0.00") & "B at 80%", "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 5.2' =
-			IF([Insights Ready]&&[Risk Ready], "80% cover changes expected cost: model " & FORMAT([Simulation Hedge Cost B],"+$0.00;-$0.00;$0.00") & "B; history " & FORMAT([Historical Hedge Cost B],"+$0.00;-$0.00;$0.00") & "B. Interpret the drift–carry gap.", "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Title 5.3' =
-			IF([Insights Ready]&&[Risk Ready], "Hedge break-even is " & FORMAT([Break Even],"0.0%") & "; 80% cover at −30%: " & FORMAT([Shock -30 Difference],"+$0.00;-$0.00;$0.00") & "B, at +50%: " & FORMAT([Shock 50 Difference],"+$0.00;-$0.00;$0.00") & "B", "Unavailable — complete a current-source publication")
-		displayFolder: Headlines
-
-	measure 'Subtitle 1.1' =
-			"Actual EIA monthly averages; full history. Latest month may be partial."
-		displayFolder: Headlines
-
-	measure 'Subtitle 1.2' =
-			"Crack $" & FORMAT([Latest Crack],"0.000") & "/gal = " & FORMAT([Crack Multiple],"0.0") & "× prior-years mean; jet full-sample rank " & FORMAT([Jet Rank],"0.0%")
-		displayFolder: Headlines
-
-	measure 'Subtitle 2.1' =
-			"90 calendar days, ≥20 paired log returns. Price-level, misleading (dashed grey)."
-		displayFolder: Headlines
-
-	measure 'Subtitle 2.2' =
-			"Weekly returns; missing weeks break returns. Benchmark 0.80; tooltip: minimum-variance beta."
-		displayFolder: Headlines
-
-	measure 'Subtitle 2.3' =
-			"Actual spot changes. Position table: Synthetic fixture; linear spot proxies, not forward valuation."
-		displayFolder: Headlines
-
-	measure 'Subtitle 3.1' =
-			"Latest complete window rank " & FORMAT([Latest Window Rank],"0.0%") & "; overlapping windows, descriptive evidence, no independent-trial claim."
-		displayFolder: Headlines
-
-	measure 'Subtitle 3.2' =
-			"Reference carrier, 1.5B gal/yr | P95 of complete one-year purchase windows; means are arithmetic averages."
-		displayFolder: Headlines
-
-	measure 'Subtitle 3.3' =
-			"Synthetic fixture | Latest complete historical window rank " & FORMAT([Latest Window Rank],"0.0%") & "; fixture calendar differs from weekly purchase windows."
-		displayFolder: Headlines
-
-	measure 'Subtitle 4.1' =
-			"EWM μ and σ; full-sample μ interquartile band. Not a forecast."
-		displayFolder: Headlines
-
-	measure 'Subtitle 4.2' =
-			"10,000 common paths/window/model; one-year purchase averages excluding S0. Log-RMSE in tooltip."
-		displayFolder: Headlines
-
-	measure 'Subtitle 4.3' =
-			"Extrapolation of trailing-year drift, not a forecast | P05–P95 outer, P25–P75 inner band; median solid | Reference carrier, 1.5B gal/yr"
-		displayFolder: Headlines
-
-	measure 'Subtitle 4.4' =
-			"Tail multiples: 2σ " & FORMAT(CALCULATE([Tail Ratio],REMOVEFILTERS(),return_tail_frequency_current[threshold]=2),"0.0") & "×; 3σ " & FORMAT([Three Sigma Ratio],"0.0") & "×; 4σ " & FORMAT(CALCULATE([Tail Ratio],REMOVEFILTERS(),return_tail_frequency_current[threshold]=4),"0.0") & "×. Drift can overstate levels while normal shocks understate tail frequency; the errors do not cancel."
-		displayFolder: Headlines
-
-	measure 'Subtitle 5.1' =
-			"Reference carrier, 1.5B gal/yr | Common-path GBM; not a forecast. Fixed 0% and 80% series."
-		displayFolder: Headlines
-
-	measure 'Subtitle 5.2' =
-			"Reference carrier, 1.5B gal/yr | VaR reduction equals coverage (20/40/60/80%) by construction."
-		displayFolder: Headlines
-
-	measure 'Subtitle 5.3' =
-			"Reference carrier, 1.5B gal/yr | Hedged minus unhedged cost; blue saving, red additional cost; signed labels."
-		displayFolder: Headlines
-
-	measure 'Page 1' =
-			"What actually drove the jet fuel spike?" & UNICHAR(10) & [Header]
-		displayFolder: Headlines
-
-	measure 'Page 2' =
-			"Which hedge instrument actually tracks jet fuel?" & UNICHAR(10) & [Header]
-		displayFolder: Headlines
-
-	measure 'Page 3' =
-			"Did hedging pay? 16 years of rolling evidence" & UNICHAR(10) & [Header]
-		displayFolder: Headlines
-
-	measure 'Page 4' =
-			"How far should we trust the simulation?" & UNICHAR(10) & [Header]
-		displayFolder: Headlines
-
-	measure 'Page 5' =
-			"What the model says about the hedge decision, read correctly" & UNICHAR(10) & [Header]
-		displayFolder: Headlines

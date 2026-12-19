@@ -1,71 +1,83 @@
 table 'Risk Metrics'
+	lineageTag: e9903e22-1cef-4695-9e44-32d8a81de39f
 
-	column 'hedge_ratio'
+	column hedge_ratio
 		dataType: double
+		formatString: 0.0%
+		lineageTag: 4c6db292-238e-4de1-ad0e-bf7dd2cd79c2
 		summarizeBy: none
 		sourceColumn: hedge_ratio
-		formatString: 0.0%
 
-	column 'simulation_run_id'
+	column simulation_run_id
 		dataType: string
+		lineageTag: 06056b1e-86f7-456d-addf-5eb406c0460e
 		summarizeBy: none
 		sourceColumn: simulation_run_id
 
-	column 'mean_cost_b'
+	column mean_cost_b
 		dataType: double
+		formatString: 0.00
+		lineageTag: ca6394fb-0d8c-4ac9-8cd9-a6873a37c2c0
 		summarizeBy: none
 		sourceColumn: mean_cost_b
-		formatString: 0.00
 
-	column 'p50_cost_b'
+	column p50_cost_b
 		dataType: double
+		formatString: 0.00
+		lineageTag: 37b9b0b0-fe94-4912-8045-bb4b1c4107af
 		summarizeBy: none
 		sourceColumn: p50_cost_b
-		formatString: 0.00
 
-	column 'p95_cost_b'
+	column p95_cost_b
 		dataType: double
+		formatString: 0.00
+		lineageTag: a39d965f-967c-4c28-865e-6c415e649441
 		summarizeBy: none
 		sourceColumn: p95_cost_b
-		formatString: 0.00
 
-	column 'var_95_b'
+	column var_95_b
 		dataType: double
+		formatString: 0.00
+		lineageTag: 1210c67f-975a-42d7-8d96-0222ae26537e
 		summarizeBy: none
 		sourceColumn: var_95_b
-		formatString: 0.00
 
-	column 'cvar_95_b'
+	column cvar_95_b
 		dataType: double
+		formatString: 0.00
+		lineageTag: cae75e92-7e18-4a51-9fa4-b3f46461c7c0
 		summarizeBy: none
 		sourceColumn: cvar_95_b
-		formatString: 0.00
 
-	column 'var_reduction_pct'
+	column var_reduction_pct
 		dataType: double
+		formatString: 0.000
+		lineageTag: 0a71bfc6-038e-4f32-ad3e-420dab495732
 		summarizeBy: none
 		sourceColumn: var_reduction_pct
-		formatString: 0.000
 
-	column 's0'
+	column s0
 		dataType: double
+		formatString: 0.000
+		lineageTag: a8887a78-8fb1-4718-889e-c45e1679995b
 		summarizeBy: none
 		sourceColumn: s0
-		formatString: 0.000
 
-	column 'mu_calibrated'
+	column mu_calibrated
 		dataType: double
+		formatString: 0.000
+		lineageTag: c12a7e2a-d858-48ed-b61c-f861ca728fc0
 		summarizeBy: none
 		sourceColumn: mu_calibrated
-		formatString: 0.000
 
-	column 'sigma_calibrated'
+	column sigma_calibrated
 		dataType: double
+		formatString: 0.000
+		lineageTag: c5910015-67ad-44b8-9c32-d033954549f8
 		summarizeBy: none
 		sourceColumn: sigma_calibrated
-		formatString: 0.000
 
 	partition 'Risk Metrics' = m
 		mode: import
-		source =
-			GoldTable("risk_metrics_current")
+		source = GoldTable("risk_metrics_current")
+

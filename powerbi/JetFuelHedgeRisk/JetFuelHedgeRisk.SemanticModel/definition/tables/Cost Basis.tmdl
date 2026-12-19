@@ -1,17 +1,20 @@
 table 'Cost Basis'
+	lineageTag: 10094a95-dd83-44cf-a07d-7be45f42f5a7
 
-	column 'Basis'
-		sortByColumn: Ordinal
+	column Basis
 		dataType: string
+		lineageTag: 06ad92fe-e5ca-494c-b3ea-020e064648ec
 		summarizeBy: none
 		sourceColumn: [Basis]
+		sortByColumn: Ordinal
 
-	column 'Ordinal'
+	column Ordinal
 		dataType: int64
+		lineageTag: 60899b20-dadc-4cfc-8b0d-11cc84768242
 		summarizeBy: none
 		sourceColumn: [Ordinal]
 
 	partition 'Cost Basis' = calculated
 		mode: import
-		source =
-			DATATABLE("Basis",STRING,"Ordinal",INTEGER,{{"Simulation",0},{"History",1}})
+		source = DATATABLE("Basis",STRING,"Ordinal",INTEGER,{{"Simulation",0},{"History",1}})
+

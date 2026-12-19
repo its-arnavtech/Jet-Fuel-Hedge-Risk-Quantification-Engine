@@ -1,17 +1,20 @@
 table 'Market Steps'
+	lineageTag: 9bda7ca6-ef2a-4348-8f7c-f84fc3f31e5c
 
-	column 'Step'
-		sortByColumn: Ordinal
+	column Step
 		dataType: string
+		lineageTag: 27cbb923-f6e6-4afa-b9bf-2d09d86b7170
 		summarizeBy: none
 		sourceColumn: [Step]
+		sortByColumn: Ordinal
 
-	column 'Ordinal'
+	column Ordinal
 		dataType: int64
+		lineageTag: a0e1c364-a96d-4262-b15e-624ac2ccfc89
 		summarizeBy: none
 		sourceColumn: [Ordinal]
 
 	partition 'Market Steps' = calculated
 		mode: import
-		source =
-			DATATABLE("Step",STRING,"Ordinal",INTEGER,{{"Start",0},{"WTI change",1},{"Crack change",2},{"Latest",3}})
+		source = DATATABLE("Step",STRING,"Ordinal",INTEGER,{{"Start",0},{"WTI change",1},{"Crack change",2},{"Latest",3}})
+

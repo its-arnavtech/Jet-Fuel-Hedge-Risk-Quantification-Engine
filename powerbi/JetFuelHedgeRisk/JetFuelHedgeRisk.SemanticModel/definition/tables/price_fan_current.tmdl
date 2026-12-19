@@ -1,47 +1,55 @@
-table 'price_fan_current'
+table price_fan_current
+	lineageTag: 5f753db7-ef02-4cd6-abb2-d7fc6e077146
 
-	column 'step'
+	column step
 		dataType: int64
+		lineageTag: 47e3399c-e6ac-422b-899c-0d6720194448
 		summarizeBy: none
 		sourceColumn: step
 
-	column 'time_years'
+	column time_years
 		dataType: double
+		formatString: 0.000
+		lineageTag: 5a7f0ed7-bfe3-48f0-9ad2-e14bc570661c
 		summarizeBy: none
 		sourceColumn: time_years
-		formatString: 0.000
 
-	column 'p05_price_gal'
+	column p05_price_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 7051c2da-02c7-41ec-a508-a6ee90495964
 		summarizeBy: none
 		sourceColumn: p05_price_gal
-		formatString: 0.000
 
-	column 'p25_price_gal'
+	column p25_price_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 41c3341d-0819-4304-a21d-89533a4fea4b
 		summarizeBy: none
 		sourceColumn: p25_price_gal
-		formatString: 0.000
 
-	column 'p50_price_gal'
+	column p50_price_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 9580baea-8d62-4da9-8a3a-c30681049e22
 		summarizeBy: none
 		sourceColumn: p50_price_gal
-		formatString: 0.000
 
-	column 'p75_price_gal'
+	column p75_price_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 21921749-8c3a-478c-997b-624e9d10f6b1
 		summarizeBy: none
 		sourceColumn: p75_price_gal
-		formatString: 0.000
 
-	column 'p95_price_gal'
+	column p95_price_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 6b9a461c-b243-4668-957b-d9c34b03c1f7
 		summarizeBy: none
 		sourceColumn: p95_price_gal
-		formatString: 0.000
 
-	partition 'price_fan_current' = m
+	partition price_fan_current = m
 		mode: import
-		source =
-			GoldTable("price_fan_current")
+		source = GoldTable("price_fan_current")
+

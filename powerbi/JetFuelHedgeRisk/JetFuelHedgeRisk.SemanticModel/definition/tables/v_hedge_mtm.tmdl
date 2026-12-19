@@ -1,39 +1,46 @@
-table 'v_hedge_mtm'
+table v_hedge_mtm
+	lineageTag: 85710a71-7966-4a5e-bfc2-d9880c3312c4
 
-	column 'underlying'
+	column underlying
 		dataType: string
+		lineageTag: 2f07a268-6f21-4d1e-ac65-30c7c8dd036d
 		summarizeBy: none
 		sourceColumn: underlying
 
-	column 'locked_price_gal'
+	column locked_price_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: a1a6301d-e814-423a-a74a-984ddcf6d60c
 		summarizeBy: none
 		sourceColumn: locked_price_gal
-		formatString: 0.000
 
-	column 'current_spot_gal'
+	column current_spot_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 7ab28323-0de5-4099-9f4d-30a6a4926a7c
 		summarizeBy: none
 		sourceColumn: current_spot_gal
-		formatString: 0.000
 
-	column 'pnl_per_gallon'
+	column pnl_per_gallon
 		dataType: double
+		formatString: 0.000
+		lineageTag: b4e04e1d-9e6e-453f-b4de-8c20e4d8b076
 		summarizeBy: none
 		sourceColumn: pnl_per_gallon
-		formatString: 0.000
 
-	column 'hedge_status'
+	column hedge_status
 		dataType: string
+		lineageTag: 34a11617-b01f-473e-bfb8-a68e559361b8
 		summarizeBy: none
 		sourceColumn: hedge_status
 
-	column 'is_synthetic'
+	column is_synthetic
 		dataType: boolean
+		lineageTag: f278d229-d262-4e70-9638-6676f36a0bdb
 		summarizeBy: none
 		sourceColumn: is_synthetic
 
-	partition 'v_hedge_mtm' = m
+	partition v_hedge_mtm = m
 		mode: import
-		source =
-			let Ready=GoldTable("reporting_readiness"), Data=GoldTable("v_hedge_mtm") in if (try Ready{0}[analytics_ready] otherwise false) then Data else Table.FirstN(Data,0)
+		source = let Ready=GoldTable("reporting_readiness"), Data=GoldTable("v_hedge_mtm") in if (try Ready{0}[analytics_ready] otherwise false) then Data else Table.FirstN(Data,0)
+

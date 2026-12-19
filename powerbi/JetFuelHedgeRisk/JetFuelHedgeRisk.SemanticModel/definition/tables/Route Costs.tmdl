@@ -1,67 +1,79 @@
 table 'Route Costs'
+	lineageTag: e9937812-0eee-4559-9242-d95f69445b7e
 
-	column 'route_id'
+	column route_id
 		dataType: string
+		lineageTag: c7a6e596-ced3-4b49-b8d6-0c111bccb60d
 		summarizeBy: none
 		sourceColumn: route_id
 
-	column 'aircraft_type'
+	column aircraft_type
 		dataType: string
+		lineageTag: 50182bcf-ce23-4903-9c51-b395cbd2c467
 		summarizeBy: none
 		sourceColumn: aircraft_type
 
-	column 'cost_month'
+	column cost_month
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: bdd390a0-c7cc-4457-89cc-44df47fbf8f9
 		summarizeBy: none
 		sourceColumn: cost_month
-		formatString: yyyy-MM-dd
 
-	column 'scenario_id'
+	column scenario_id
 		dataType: string
+		lineageTag: 1ef85e62-7dcd-404b-b4d7-e01fb2cfe07e
 		summarizeBy: none
 		sourceColumn: scenario_id
 
-	column 'hedge_ratio'
+	column hedge_ratio
 		dataType: double
+		formatString: 0.0%
+		lineageTag: 00a82ab4-f207-48c0-b703-82295bbc672c
 		summarizeBy: none
 		sourceColumn: hedge_ratio
-		formatString: 0.0%
 
-	column 'monthly_flights'
+	column monthly_flights
 		dataType: int64
+		lineageTag: b4116d39-3176-42d5-a402-0eb5f4a00d00
 		summarizeBy: none
 		sourceColumn: monthly_flights
 
-	column 'monthly_gallons'
+	column monthly_gallons
 		dataType: double
+		formatString: 0.000
+		lineageTag: 70a2c333-ca1e-4cbc-9788-9a3a8260c334
 		summarizeBy: none
 		sourceColumn: monthly_gallons
-		formatString: 0.000
 
-	column 'hedged_cost_usd'
+	column hedged_cost_usd
 		dataType: double
+		formatString: 0.000
+		lineageTag: f4f78cfd-a28a-4e04-b21b-04ee4c2f45ae
 		summarizeBy: none
 		sourceColumn: hedged_cost_usd
-		formatString: 0.000
 
-	column 'unhedged_cost_usd'
+	column unhedged_cost_usd
 		dataType: double
+		formatString: 0.000
+		lineageTag: 02366fec-3fc8-480c-94a3-a78c5f620539
 		summarizeBy: none
 		sourceColumn: unhedged_cost_usd
-		formatString: 0.000
 
-	column 'hedge_savings_usd'
+	column hedge_savings_usd
 		dataType: double
+		formatString: 0.000
+		lineageTag: 020d2197-7a22-4bd2-8839-44ca1fe25c73
 		summarizeBy: none
 		sourceColumn: hedge_savings_usd
-		formatString: 0.000
 
-	column 'is_synthetic'
+	column is_synthetic
 		dataType: boolean
+		lineageTag: bf149557-987f-4e2b-b99d-36f77634948a
 		summarizeBy: none
 		sourceColumn: is_synthetic
 
 	partition 'Route Costs' = m
 		mode: import
-		source =
-			GoldTable("route_fuel_costs_current")
+		source = GoldTable("route_fuel_costs_current")
+

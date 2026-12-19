@@ -1,75 +1,88 @@
-table 'market_decomposition_current'
+table market_decomposition_current
+	lineageTag: 5dd96300-81c4-41e1-bda1-ba8ad6961021
 
-	column 'price_date'
+	column price_date
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 38819024-4d92-4aa5-8859-ea3c61b85ac0
 		summarizeBy: none
 		sourceColumn: price_date
-		formatString: yyyy-MM-dd
 
-	column 'jet_fuel_gal'
+	column jet_fuel_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 4eb48c20-fdc6-46d9-967e-0b240499c872
 		summarizeBy: none
 		sourceColumn: jet_fuel_gal
-		formatString: 0.000
 
-	column 'wti_gal'
+	column wti_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 5ab2b626-e3c5-4f02-b306-5f1fd3ca6c3e
 		summarizeBy: none
 		sourceColumn: wti_gal
-		formatString: 0.000
 
-	column 'crack_spread'
+	column crack_spread
 		dataType: double
+		formatString: 0.000
+		lineageTag: f6219256-1caf-4ab6-b889-c6d32bcd8aec
 		summarizeBy: none
 		sourceColumn: crack_spread
-		formatString: 0.000
 
-	column 'heating_oil_gal'
+	column heating_oil_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 22459f1d-4816-460b-912c-57d770ea2483
 		summarizeBy: none
 		sourceColumn: heating_oil_gal
-		formatString: 0.000
 
-	column 'brent_gal'
+	column brent_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 7fd95b38-f7c2-4584-ab8b-1712dddcef75
 		summarizeBy: none
 		sourceColumn: brent_gal
-		formatString: 0.000
 
-	column 'jet_pct_rank_full_history'
+	column jet_pct_rank_full_history
 		dataType: double
+		formatString: 0.000
+		lineageTag: b58fbacd-0060-4ed6-9169-9548818cbe1a
 		summarizeBy: none
 		sourceColumn: jet_pct_rank_full_history
-		formatString: 0.000
 
-	column 'crack_pct_rank_full_history'
+	column crack_pct_rank_full_history
 		dataType: double
+		formatString: 0.000
+		lineageTag: 70409226-859e-4f89-87df-bf8321b3a804
 		summarizeBy: none
 		sourceColumn: crack_pct_rank_full_history
-		formatString: 0.000
 
-	column 'insights_run_id'
+	column insights_run_id
 		dataType: string
+		lineageTag: dfd12a66-d641-419d-8250-52db3752606d
 		summarizeBy: none
 		sourceColumn: insights_run_id
 
-	column 'source_pipeline_run_id'
+	column source_pipeline_run_id
 		dataType: string
+		lineageTag: 21210fc8-cad6-4567-8f4f-b8359947dfd6
 		summarizeBy: none
 		sourceColumn: source_pipeline_run_id
 
-	column 'created_ts'
+	column created_ts
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: f016b68a-0c5b-474b-add6-e538d340f8b3
 		summarizeBy: none
 		sourceColumn: created_ts
-		formatString: yyyy-MM-dd
 
-	column 'is_synthetic'
+	column is_synthetic
 		dataType: boolean
+		lineageTag: 0d87e4a3-6653-48b9-84de-97ef2f5a1bb9
 		summarizeBy: none
 		sourceColumn: is_synthetic
 
-	partition 'market_decomposition_current' = m
+	partition market_decomposition_current = m
 		mode: import
-		source =
-			GoldTable("market_decomposition_current")
+		source = GoldTable("market_decomposition_current")
+

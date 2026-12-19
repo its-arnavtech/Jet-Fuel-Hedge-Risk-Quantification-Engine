@@ -11,3 +11,5 @@ expression GoldTable =
 		    Result = if Table.RowCount(Matches) <> 1 then error "Gold table/view not found uniquely" else Matches{0}[Data]
 		in
 		    Result
+	lineageTag: 37eabc87-22e6-4ed7-b564-da3518b5afdb
+

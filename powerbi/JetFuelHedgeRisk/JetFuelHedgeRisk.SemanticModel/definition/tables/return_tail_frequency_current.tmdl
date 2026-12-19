@@ -1,67 +1,79 @@
-table 'return_tail_frequency_current'
+table return_tail_frequency_current
+	lineageTag: 3a161a75-eecc-4db4-9cc8-77c8e18978f4
 
-	column 'threshold'
+	column threshold
 		dataType: int64
+		lineageTag: 091846c5-bb76-4c9a-80d6-1c6c91c9c56b
 		summarizeBy: none
 		sourceColumn: threshold
 
-	column 'observed_share'
+	column observed_share
 		dataType: double
+		formatString: 0.0%
+		lineageTag: 4d524f06-da83-4b76-85d5-1e30eaeb167c
 		summarizeBy: none
 		sourceColumn: observed_share
-		formatString: 0.0%
 
-	column 'normal_share'
+	column normal_share
 		dataType: double
+		formatString: 0.0%
+		lineageTag: 65bd20a3-1da5-4b25-bba8-236ae0c00cc8
 		summarizeBy: none
 		sourceColumn: normal_share
-		formatString: 0.0%
 
-	column 'ratio'
+	column ratio
 		dataType: double
+		formatString: 0.000
+		lineageTag: 3d714398-e825-4a92-ae21-d56f52777543
 		summarizeBy: none
 		sourceColumn: ratio
-		formatString: 0.000
 
-	column 'excess_kurtosis'
+	column excess_kurtosis
 		dataType: double
+		formatString: 0.000
+		lineageTag: d12ab8d1-bfd4-4aaa-afcf-ac23ea5e0c95
 		summarizeBy: none
 		sourceColumn: excess_kurtosis
-		formatString: 0.000
 
-	column 'skew'
+	column skew
 		dataType: double
+		formatString: 0.000
+		lineageTag: a61c271f-20d7-4a56-b033-e29713508baf
 		summarizeBy: none
 		sourceColumn: skew
-		formatString: 0.000
 
-	column 'n_weeks'
+	column n_weeks
 		dataType: int64
+		lineageTag: cf8102fa-a8da-4043-a47c-962036015ba4
 		summarizeBy: none
 		sourceColumn: n_weeks
 
-	column 'insights_run_id'
+	column insights_run_id
 		dataType: string
+		lineageTag: 861b2cf6-8453-452a-bead-b7248d663cba
 		summarizeBy: none
 		sourceColumn: insights_run_id
 
-	column 'source_pipeline_run_id'
+	column source_pipeline_run_id
 		dataType: string
+		lineageTag: 85f27c05-0428-48dc-9d72-2cbd5f1ad7a8
 		summarizeBy: none
 		sourceColumn: source_pipeline_run_id
 
-	column 'created_ts'
+	column created_ts
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 9669390d-16c1-4886-8b04-4b580fac6521
 		summarizeBy: none
 		sourceColumn: created_ts
-		formatString: yyyy-MM-dd
 
-	column 'is_synthetic'
+	column is_synthetic
 		dataType: boolean
+		lineageTag: b0c2a9ac-b784-4198-9a34-434dfcae2812
 		summarizeBy: none
 		sourceColumn: is_synthetic
 
-	partition 'return_tail_frequency_current' = m
+	partition return_tail_frequency_current = m
 		mode: import
-		source =
-			GoldTable("return_tail_frequency_current")
+		source = GoldTable("return_tail_frequency_current")
+

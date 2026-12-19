@@ -1,22 +1,26 @@
 table 'Hedge Scenario'
+	lineageTag: affd35f4-a955-4cc6-9ff0-bda433e9d86e
 
-	column 'scenario_id'
+	column scenario_id
 		dataType: string
+		lineageTag: 16345ba0-d3f9-4524-80c7-4187ac5bcf20
 		summarizeBy: none
 		sourceColumn: scenario_id
 
-	column 'hedge_ratio'
+	column hedge_ratio
 		dataType: double
+		formatString: 0.0%
+		lineageTag: d284c726-c1fb-4583-a447-382ba51c9e99
 		summarizeBy: none
 		sourceColumn: hedge_ratio
-		formatString: 0.0%
 
-	column 'scenario_label'
+	column scenario_label
 		dataType: string
+		lineageTag: 726db374-e48f-4c56-9ca2-8206c2f9f26d
 		summarizeBy: none
 		sourceColumn: scenario_label
 
 	partition 'Hedge Scenario' = m
 		mode: import
-		source =
-			GoldTable("dim_hedge_scenario")
+		source = GoldTable("dim_hedge_scenario")
+

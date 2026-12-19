@@ -1,22 +1,26 @@
-table 'dim_month'
+table dim_month
+	lineageTag: d85903e4-f59d-4393-b938-b405c8f5075d
 
-	column 'cost_month'
+	column cost_month
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: ecd9c790-6384-4103-aff2-744f0720fd55
 		summarizeBy: none
 		sourceColumn: cost_month
-		formatString: yyyy-MM-dd
 
-	column 'year'
+	column year
 		dataType: int64
+		lineageTag: 7bbfa481-f882-4aa7-9ad9-36ea5e2ada87
 		summarizeBy: none
 		sourceColumn: year
 
-	column 'month'
+	column month
 		dataType: int64
+		lineageTag: ae0b2e3c-5319-4b93-af00-59a095e23ffe
 		summarizeBy: none
 		sourceColumn: month
 
-	partition 'dim_month' = m
+	partition dim_month = m
 		mode: import
-		source =
-			GoldTable("dim_month")
+		source = GoldTable("dim_month")
+

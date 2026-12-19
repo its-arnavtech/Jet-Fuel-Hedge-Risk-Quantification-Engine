@@ -5,3 +5,29 @@ model Model
 	dataAccessOptions
 		legacyRedirects
 		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table calibration_history_current
+ref table 'Cost Basis'
+ref table cost_histogram_current
+ref table dim_date
+ref table dim_month
+ref table dim_route
+ref table forecast_backtest_current
+ref table 'Hedge Scenario'
+ref table hedge_backtest_windows_current
+ref table Instruments
+ref table 'Market Steps'
+ref table market_decomposition_current
+ref table price_fan_current
+ref table proxy_effectiveness_annual_current
+ref table proxy_return_correlation_current
+ref table reporting_readiness
+ref table return_tail_frequency_current
+ref table 'Risk Metrics'
+ref table 'Route Costs'
+ref table v_hedge_mtm
+ref table v_hedge_sensitivity
+ref table _Measures
+
