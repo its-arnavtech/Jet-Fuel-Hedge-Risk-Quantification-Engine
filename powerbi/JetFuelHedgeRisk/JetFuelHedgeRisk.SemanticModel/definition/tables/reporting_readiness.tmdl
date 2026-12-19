@@ -1,43 +1,51 @@
-table 'reporting_readiness'
+table reporting_readiness
+	lineageTag: d99bd600-e6af-4cda-b652-9649080d5686
 
-	column 'analytics_ready'
+	column analytics_ready
 		dataType: boolean
+		lineageTag: 524f2af8-41fb-47ed-838c-c3574a99e2eb
 		summarizeBy: none
 		sourceColumn: analytics_ready
 
-	column 'risk_ready'
+	column risk_ready
 		dataType: boolean
+		lineageTag: 21d0058f-9e2e-4b34-98c5-20998719f04c
 		summarizeBy: none
 		sourceColumn: risk_ready
 
-	column 'insights_ready'
+	column insights_ready
 		dataType: boolean
+		lineageTag: 64a41125-e048-4357-b7a0-aec7c9021a60
 		summarizeBy: none
 		sourceColumn: insights_ready
 
-	column 'price_as_of'
+	column price_as_of
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 9048e23f-ddbf-4c20-9748-53574b95668a
 		summarizeBy: none
 		sourceColumn: price_as_of
-		formatString: yyyy-MM-dd
 
-	column 'simulation_completed_at'
+	column simulation_completed_at
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: dc7362fc-612c-4451-94a0-40ca80fe70af
 		summarizeBy: none
 		sourceColumn: simulation_completed_at
-		formatString: yyyy-MM-dd
 
-	column 'simulation_run_id'
+	column simulation_run_id
 		dataType: string
+		lineageTag: 68468f83-9921-4347-82b2-6762cf144e59
 		summarizeBy: none
 		sourceColumn: simulation_run_id
 
-	column 'source_pipeline_run_id'
+	column source_pipeline_run_id
 		dataType: string
+		lineageTag: 51a02b9a-23c4-4d7b-8fb5-2ee6b9cfc759
 		summarizeBy: none
 		sourceColumn: source_pipeline_run_id
 
-	partition 'reporting_readiness' = m
+	partition reporting_readiness = m
 		mode: import
-		source =
-			GoldTable("reporting_readiness")
+		source = GoldTable("reporting_readiness")
+

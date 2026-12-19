@@ -1,29 +1,34 @@
-table 'v_hedge_sensitivity'
+table v_hedge_sensitivity
+	lineageTag: 204a98b0-7d18-4621-9726-025758848bd2
 
-	column 'hedge_ratio'
+	column hedge_ratio
 		dataType: double
+		formatString: 0.0%
+		lineageTag: e790c46f-5a08-4ad0-8cee-97c481b943d2
 		summarizeBy: none
 		sourceColumn: hedge_ratio
-		formatString: 0.0%
 
-	column 'price_change_pct'
+	column price_change_pct
 		dataType: int64
+		lineageTag: 2abe978d-bd28-41d0-8d51-1c8b9cad4966
 		summarizeBy: none
 		sourceColumn: price_change_pct
 
-	column 'hedged_cost_b'
+	column hedged_cost_b
 		dataType: double
+		formatString: 0.00
+		lineageTag: 4fd98bb1-f78a-459a-b967-920ce532c6ff
 		summarizeBy: none
 		sourceColumn: hedged_cost_b
-		formatString: 0.00
 
-	column 'unhedged_cost_b'
+	column unhedged_cost_b
 		dataType: double
+		formatString: 0.00
+		lineageTag: 411c46d6-dd76-4777-812e-50979ccbb1ee
 		summarizeBy: none
 		sourceColumn: unhedged_cost_b
-		formatString: 0.00
 
-	partition 'v_hedge_sensitivity' = m
+	partition v_hedge_sensitivity = m
 		mode: import
-		source =
-			let Ready=GoldTable("reporting_readiness"), Data=GoldTable("v_hedge_sensitivity") in if (try Ready{0}[analytics_ready] otherwise false) then Data else Table.FirstN(Data,0)
+		source = let Ready=GoldTable("reporting_readiness"), Data=GoldTable("v_hedge_sensitivity") in if (try Ready{0}[analytics_ready] otherwise false) then Data else Table.FirstN(Data,0)
+

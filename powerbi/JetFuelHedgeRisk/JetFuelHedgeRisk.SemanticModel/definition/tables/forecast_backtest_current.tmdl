@@ -1,115 +1,136 @@
-table 'forecast_backtest_current'
+table forecast_backtest_current
+	lineageTag: 02294905-e46c-46ee-b28e-08ea30b2ddbe
 
-	column 'window_start'
+	column window_start
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 7e8a676e-2fef-4156-8ea9-a44b937dfcfc
 		summarizeBy: none
 		sourceColumn: window_start
-		formatString: yyyy-MM-dd
 
-	column 'drift_model'
+	column drift_model
 		dataType: string
+		lineageTag: 4709eef8-29bb-4633-ac3f-60123fe50058
 		summarizeBy: none
 		sourceColumn: drift_model
 
-	column 'p05'
+	column p05
 		dataType: double
+		formatString: 0.000
+		lineageTag: 9541d5f8-d25a-47ce-800f-16fd0ed3a14d
 		summarizeBy: none
 		sourceColumn: p05
-		formatString: 0.000
 
-	column 'p50'
+	column p50
 		dataType: double
+		formatString: 0.000
+		lineageTag: c0c27b80-e5b9-4e6f-b530-eb472ea0acbf
 		summarizeBy: none
 		sourceColumn: p50
-		formatString: 0.000
 
-	column 'p95'
+	column p95
 		dataType: double
+		formatString: 0.000
+		lineageTag: 736699da-7378-4764-8a62-ee680a66a9d2
 		summarizeBy: none
 		sourceColumn: p95
-		formatString: 0.000
 
-	column 'mean'
+	column mean
 		dataType: double
+		formatString: 0.000
+		lineageTag: 1ece12d4-0da4-4fe3-a0c2-7af293035089
 		summarizeBy: none
 		sourceColumn: mean
-		formatString: 0.000
 
-	column 'realized_avg'
+	column realized_avg
 		dataType: double
+		formatString: 0.000
+		lineageTag: 2b2d5e1b-343f-46e9-b906-16f94153fe63
 		summarizeBy: none
 		sourceColumn: realized_avg
-		formatString: 0.000
 
-	column 'inside_band'
+	column inside_band
 		dataType: boolean
+		lineageTag: 4c1c825a-add0-4fa2-bb36-977de990e5e2
 		summarizeBy: none
 		sourceColumn: inside_band
 
-	column 'below_p05'
+	column below_p05
 		dataType: boolean
+		lineageTag: 0241d3dc-93c7-47f8-9408-67e7000170b2
 		summarizeBy: none
 		sourceColumn: below_p05
 
-	column 'above_p95'
+	column above_p95
 		dataType: boolean
+		lineageTag: b91bffe8-7676-405a-9bed-2433edbaa7bd
 		summarizeBy: none
 		sourceColumn: above_p95
 
-	column 'log_err_p50'
+	column log_err_p50
 		dataType: double
+		formatString: 0.000
+		lineageTag: 9ac5a7e2-4458-4929-8493-de6d41b8f6c3
 		summarizeBy: none
 		sourceColumn: log_err_p50
-		formatString: 0.000
 
-	column 'high_drift'
+	column high_drift
 		dataType: boolean
+		lineageTag: ee74b4bb-344b-4292-a8f6-b277cc195541
 		summarizeBy: none
 		sourceColumn: high_drift
 
-	column 'mu_ewm'
+	column mu_ewm
 		dataType: double
+		formatString: 0.000
+		lineageTag: 94e03409-ad9c-4273-a9e1-4458e7fcc892
 		summarizeBy: none
 		sourceColumn: mu_ewm
-		formatString: 0.000
 
-	column 'n_paths'
+	column n_paths
 		dataType: int64
+		lineageTag: cc478718-0bf1-40a8-ad45-0c99e994f043
 		summarizeBy: none
 		sourceColumn: n_paths
 
-	column 'window_index'
+	column window_index
 		dataType: int64
+		lineageTag: 5c380a30-8159-429e-b115-180b77e8a225
 		summarizeBy: none
 		sourceColumn: window_index
 
-	column 'base_seed'
+	column base_seed
 		dataType: int64
+		lineageTag: de3e0506-53fd-4c3f-9dd8-b5e93ae09567
 		summarizeBy: none
 		sourceColumn: base_seed
 
-	column 'insights_run_id'
+	column insights_run_id
 		dataType: string
+		lineageTag: 4957dbbd-d02f-4851-b42f-b9035fd9da2c
 		summarizeBy: none
 		sourceColumn: insights_run_id
 
-	column 'source_pipeline_run_id'
+	column source_pipeline_run_id
 		dataType: string
+		lineageTag: 186bc3c9-1eb3-479e-b8e0-7d9d56885b7d
 		summarizeBy: none
 		sourceColumn: source_pipeline_run_id
 
-	column 'created_ts'
+	column created_ts
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 929ef462-9412-4a11-a1f9-d317db495d5f
 		summarizeBy: none
 		sourceColumn: created_ts
-		formatString: yyyy-MM-dd
 
-	column 'is_synthetic'
+	column is_synthetic
 		dataType: boolean
+		lineageTag: 057bc600-a70c-45f4-8ac0-5528364265bb
 		summarizeBy: none
 		sourceColumn: is_synthetic
 
-	partition 'forecast_backtest_current' = m
+	partition forecast_backtest_current = m
 		mode: import
-		source =
-			GoldTable("forecast_backtest_current")
+		source = GoldTable("forecast_backtest_current")
+

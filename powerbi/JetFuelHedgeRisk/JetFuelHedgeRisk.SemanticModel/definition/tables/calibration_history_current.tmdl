@@ -1,62 +1,73 @@
-table 'calibration_history_current'
+table calibration_history_current
+	lineageTag: fafd9c82-2a82-45a0-b8a9-24f407740179
 
-	column 'week_ending'
+	column week_ending
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 04a1ec0f-f789-4988-8167-5fb89c952469
 		summarizeBy: none
 		sourceColumn: week_ending
-		formatString: yyyy-MM-dd
 
-	column 'mu'
+	column mu
 		dataType: double
+		formatString: 0.0%
+		lineageTag: 75d8858a-d3a6-4b7b-b223-5c3ef8bbb222
 		summarizeBy: none
 		sourceColumn: mu
-		formatString: 0.0%
 
-	column 'sigma'
+	column sigma
 		dataType: double
+		formatString: 0.0%
+		lineageTag: c2f8ca8f-7e81-48eb-a33d-a90928929223
 		summarizeBy: none
 		sourceColumn: sigma
-		formatString: 0.0%
 
-	column 'is_current'
+	column is_current
 		dataType: boolean
+		lineageTag: 4e4c2c61-3bcf-4e5e-b290-4326d32d3bcb
 		summarizeBy: none
 		sourceColumn: is_current
 
-	column 'mu_pct_rank'
+	column mu_pct_rank
 		dataType: double
+		formatString: 0.0%
+		lineageTag: 0b84bc78-a44b-40eb-93f0-1952d4282d9f
 		summarizeBy: none
 		sourceColumn: mu_pct_rank
-		formatString: 0.0%
 
-	column 'sigma_pct_rank'
+	column sigma_pct_rank
 		dataType: double
+		formatString: 0.0%
+		lineageTag: e234cad7-242f-4bf5-9732-b57ce816dd2f
 		summarizeBy: none
 		sourceColumn: sigma_pct_rank
-		formatString: 0.0%
 
-	column 'insights_run_id'
+	column insights_run_id
 		dataType: string
+		lineageTag: 35a18b23-8a7c-4786-9a51-ed3d0f58e901
 		summarizeBy: none
 		sourceColumn: insights_run_id
 
-	column 'source_pipeline_run_id'
+	column source_pipeline_run_id
 		dataType: string
+		lineageTag: c84d1292-2017-483a-a04b-5ae21e2e6751
 		summarizeBy: none
 		sourceColumn: source_pipeline_run_id
 
-	column 'created_ts'
+	column created_ts
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 872800d2-d6bf-41fd-8b7c-ecf1bfe6f378
 		summarizeBy: none
 		sourceColumn: created_ts
-		formatString: yyyy-MM-dd
 
-	column 'is_synthetic'
+	column is_synthetic
 		dataType: boolean
+		lineageTag: ae070540-e1ec-4483-8187-e73a82b2413a
 		summarizeBy: none
 		sourceColumn: is_synthetic
 
-	partition 'calibration_history_current' = m
+	partition calibration_history_current = m
 		mode: import
-		source =
-			GoldTable("calibration_history_current")
+		source = GoldTable("calibration_history_current")
+

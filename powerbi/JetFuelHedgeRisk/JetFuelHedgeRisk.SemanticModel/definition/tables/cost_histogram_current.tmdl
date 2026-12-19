@@ -1,34 +1,40 @@
-table 'cost_histogram_current'
+table cost_histogram_current
+	lineageTag: 1aed29ba-ecd3-4481-bed5-6b4c349fb5da
 
-	column 'hedge_ratio'
+	column hedge_ratio
 		dataType: double
+		formatString: 0.0%
+		lineageTag: ea85b671-85cc-48e9-b1d5-438d6e7eff64
 		summarizeBy: none
 		sourceColumn: hedge_ratio
-		formatString: 0.0%
 
-	column 'bin'
+	column bin
 		dataType: int64
+		lineageTag: b698ac60-6ff7-4734-96d2-0a2a1025ee4c
 		summarizeBy: none
 		sourceColumn: bin
 
-	column 'bin_lower_cost_b'
+	column bin_lower_cost_b
 		dataType: double
+		formatString: 0.00
+		lineageTag: 5e4d93e1-e127-4027-bd1c-5c9df8d85191
 		summarizeBy: none
 		sourceColumn: bin_lower_cost_b
-		formatString: 0.00
 
-	column 'bin_upper_cost_b'
+	column bin_upper_cost_b
 		dataType: double
+		formatString: 0.00
+		lineageTag: 605f9b6f-bc1a-49ea-8229-119f69b931cc
 		summarizeBy: none
 		sourceColumn: bin_upper_cost_b
-		formatString: 0.00
 
-	column 'path_count'
+	column path_count
 		dataType: int64
+		lineageTag: 47f51e76-7fe6-4494-8061-62a0a6b5defa
 		summarizeBy: none
 		sourceColumn: path_count
 
-	partition 'cost_histogram_current' = m
+	partition cost_histogram_current = m
 		mode: import
-		source =
-			GoldTable("cost_histogram_current")
+		source = GoldTable("cost_histogram_current")
+

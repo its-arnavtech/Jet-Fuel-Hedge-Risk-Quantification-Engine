@@ -1,85 +1,100 @@
-table 'hedge_backtest_windows_current'
+table hedge_backtest_windows_current
+	lineageTag: 33729abe-1a73-4059-a365-ad2428a0c6b1
 
-	column 'window_start'
+	column window_start
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 91d7ac9f-a99e-4605-8067-bbf718ba3f0d
 		summarizeBy: none
 		sourceColumn: window_start
-		formatString: yyyy-MM-dd
 
-	column 'hedge_ratio'
+	column hedge_ratio
 		dataType: double
+		formatString: 0.0%
+		lineageTag: ee9895b9-38d0-45d7-ba3e-4209294d8669
 		summarizeBy: none
 		sourceColumn: hedge_ratio
-		formatString: 0.0%
 
-	column 's0'
+	column s0
 		dataType: double
+		formatString: 0.000
+		lineageTag: 77790e2f-028f-44e3-8fce-6062dad8c68a
 		summarizeBy: none
 		sourceColumn: s0
-		formatString: 0.000
 
-	column 'forward'
+	column forward
 		dataType: double
+		formatString: 0.000
+		lineageTag: 83398fa1-ba3c-40cd-abd8-afa23f950da7
 		summarizeBy: none
 		sourceColumn: forward
-		formatString: 0.000
 
-	column 'realized_avg'
+	column realized_avg
 		dataType: double
+		formatString: 0.000
+		lineageTag: d25ad2a0-b447-4ee7-9e39-25c14a78e659
 		summarizeBy: none
 		sourceColumn: realized_avg
-		formatString: 0.000
 
-	column 'savings_per_gal'
+	column savings_per_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 75fc35df-fbfe-404a-92e7-c20969de4af4
 		summarizeBy: none
 		sourceColumn: savings_per_gal
-		formatString: 0.000
 
-	column 'hedge_won'
+	column hedge_won
 		dataType: boolean
+		lineageTag: 8b1fd732-3803-4312-854f-7a99adfb3e24
 		summarizeBy: none
 		sourceColumn: hedge_won
 
-	column 'budget_overrun_b'
+	column budget_overrun_b
 		dataType: double
+		formatString: 0.00
+		lineageTag: d09f012b-569d-48bf-9e95-59d5fc03bf7d
 		summarizeBy: none
 		sourceColumn: budget_overrun_b
-		formatString: 0.00
 
-	column 'is_latest_complete'
+	column is_latest_complete
 		dataType: boolean
+		lineageTag: 93320868-6fe1-4e49-921b-c5880db147c5
 		summarizeBy: none
 		sourceColumn: is_latest_complete
 
-	column 'window_pct_rank'
+	column window_pct_rank
 		dataType: double
+		formatString: 0.000
+		lineageTag: 2779a756-ca37-4339-a95b-e8b3f9d37995
 		summarizeBy: none
 		sourceColumn: window_pct_rank
-		formatString: 0.000
 
-	column 'insights_run_id'
+	column insights_run_id
 		dataType: string
+		lineageTag: d229cb91-e37c-4ef4-862b-f296ac8501a1
 		summarizeBy: none
 		sourceColumn: insights_run_id
 
-	column 'source_pipeline_run_id'
+	column source_pipeline_run_id
 		dataType: string
+		lineageTag: feb76c81-a565-434c-aba7-9ae6730d39f2
 		summarizeBy: none
 		sourceColumn: source_pipeline_run_id
 
-	column 'created_ts'
+	column created_ts
 		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 5f5b3564-c953-411f-b83e-66a097694cd9
 		summarizeBy: none
 		sourceColumn: created_ts
-		formatString: yyyy-MM-dd
 
-	column 'is_synthetic'
+	column is_synthetic
 		dataType: boolean
+		lineageTag: 92837322-044b-47ba-893a-7ffd1053201c
 		summarizeBy: none
 		sourceColumn: is_synthetic
 
-	partition 'hedge_backtest_windows_current' = m
+	partition hedge_backtest_windows_current = m
 		mode: import
-		source =
-			GoldTable("hedge_backtest_windows_current")
+		source = GoldTable("hedge_backtest_windows_current")
+

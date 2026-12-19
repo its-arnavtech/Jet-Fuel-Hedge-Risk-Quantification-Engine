@@ -1,37 +1,44 @@
-table 'dim_route'
+table dim_route
+	lineageTag: fac5d37b-911b-4b0d-9a9d-326cc322fa61
 
-	column 'route_id'
+	column route_id
 		dataType: string
+		lineageTag: 73fd4885-ff80-4c28-bc2b-07b936ff0835
 		summarizeBy: none
 		sourceColumn: route_id
 
-	column 'origin'
+	column origin
 		dataType: string
+		lineageTag: ce3e453c-5cea-4703-a05f-01bbdaaede23
 		summarizeBy: none
 		sourceColumn: origin
 
-	column 'destination'
+	column destination
 		dataType: string
+		lineageTag: 05ca90fe-4c84-4e16-bba5-658e0a817ee0
 		summarizeBy: none
 		sourceColumn: destination
 
-	column 'aircraft_type'
+	column aircraft_type
 		dataType: string
+		lineageTag: 52dc38ce-0f55-4f22-824a-20720514d335
 		summarizeBy: none
 		sourceColumn: aircraft_type
 
-	column 'avg_fuel_burn_gal'
+	column avg_fuel_burn_gal
 		dataType: double
+		formatString: 0.000
+		lineageTag: 5e757bed-9cb0-4ad8-a191-70967436da85
 		summarizeBy: none
 		sourceColumn: avg_fuel_burn_gal
-		formatString: 0.000
 
-	column 'daily_frequencies'
+	column daily_frequencies
 		dataType: int64
+		lineageTag: e1ae7170-5f1c-4fd5-be36-c393b9ddcc20
 		summarizeBy: none
 		sourceColumn: daily_frequencies
 
-	partition 'dim_route' = m
+	partition dim_route = m
 		mode: import
-		source =
-			GoldTable("dim_route")
+		source = GoldTable("dim_route")
+
